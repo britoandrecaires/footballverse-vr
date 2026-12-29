@@ -23,7 +23,9 @@ export function connectRoomTransitions({ camera, lobby, galleries, rooms, reach,
       if (destination) {
         navigation.moveTo(destination.id, destination.arrival, destination.entryYaw);
         lobby.setAttribute('visible', false);
-        galleries.get(destination.id).setAttribute('visible', true);
+        const gallery = galleries.get(destination.id);
+        gallery.setAttribute('visible', true);
+        gallery.emit('room-entered', null, false);
       } else {
         navigation.moveTo('lobby', returnPoint, returnPoint.yaw);
         galleries.get(activeRoom.id).setAttribute('visible', false);

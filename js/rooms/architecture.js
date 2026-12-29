@@ -26,7 +26,7 @@ export function box(parent, position, [width, height, depth], material) {
 }
 
 export function label(parent, value, position, width, wrapCount, color = '#F7F1E5') {
-  add(parent, 'a-text', {
+  return add(parent, 'a-text', {
     value,
     position,
     width,

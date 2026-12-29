@@ -8,6 +8,8 @@ export function connectExhibits(camera, dialog, exhibits) {
   const career = dialog.querySelector('#exhibit-career');
   const achievements = dialog.querySelector('#exhibit-achievements');
   const fact = dialog.querySelector('#exhibit-fact');
+  const note = dialog.querySelector('.exhibit-details__note');
+  const defaultNote = note.textContent;
   const sources = dialog.querySelector('#exhibit-sources');
 
   function openExhibit({ data }) {
@@ -28,6 +30,7 @@ export function connectExhibits(camera, dialog, exhibits) {
     }));
     achievements.parentElement.hidden = achievements.children.length === 0;
     fact.textContent = data.fact;
+    note.textContent = data.note ?? defaultNote;
     sources.replaceChildren(...(data.sources ?? [{ label: 'Fonte oficial', url: data.source }]).map(({ label, url }) => {
       const link = document.createElement('a');
       link.textContent = label;

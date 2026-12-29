@@ -26,7 +26,7 @@ const trophyRoom = rooms.find(({ id }) => id === 'trophies');
 const jerseyRoom = rooms.find(({ id }) => id === 'jerseys');
 const legendsRoom = rooms.find(({ id }) => id === 'legends');
 const exhibits = [
-  ...buildTrophyCases(galleries.get(trophyRoom.id), trophyRoom, trophyCases),
+  ...buildTrophyCases(galleries.get(trophyRoom.id), trophyRoom, trophyCases, camera),
   ...buildJerseyDisplays(galleries.get(jerseyRoom.id), jerseyRoom, jerseyDisplays),
   ...buildLegendDisplays(galleries.get(legendsRoom.id), legendsRoom, legendDisplays),
 ];

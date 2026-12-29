@@ -35,10 +35,19 @@ export const rooms = [
 export const portalReach = 1.45;
 
 export const trophyCases = [
-  { id: 'world-cup', x: 0, z: -3.35, width: 1.58, depth: 1.4 },
-  { id: 'champions-league', x: -1.85, z: -0.7, width: 1.58, depth: 1.4 },
-  { id: 'european-championship', x: 1.85, z: -0.7, width: 1.58, depth: 1.4 },
-];
+  { id: 'world-cup', x: -2.32, z: 2 },
+  { id: 'club-world-cup', x: 2.32, z: 2 },
+  { id: 'libertadores', x: -2.32, z: -1.4 },
+  { id: 'sudamericana', x: 2.32, z: -1.4 },
+  { id: 'recopa', x: -2.32, z: -4.8 },
+  { id: 'brasileirao', x: 2.32, z: -4.8 },
+].map((display) => ({
+  ...display,
+  // World-aligned footprint after turning the display to face the aisle.
+  width: 1.4,
+  depth: 1.58,
+  yaw: display.x < 0 ? 90 : -90,
+}));
 
 export const jerseyDisplays = [
   { id: 'brazil-1970', x: -3.48, z: 0.75, width: 1.04, depth: 2.34 },
