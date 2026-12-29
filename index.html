@@ -10,13 +10,13 @@
     <script type="module" src="./js/main.js"></script>
   </head>
   <body>
-    <a-scene background="color: #10161C" renderer="antialias: true">
+    <a-scene background="color: #111416" renderer="antialias: true">
       <a-entity id="lobby"></a-entity>
+      <a-entity id="galleries"></a-entity>
 
       <a-entity id="visitor">
         <a-entity
           id="visitor-camera"
-          position="0 1.65 5.8"
           camera="fov: 65"
           look-controls
           wasd-controls="acceleration: 22"
@@ -24,9 +24,53 @@
       </a-entity>
     </a-scene>
 
-    <p class="controls">
-      <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> Mover</span>
-      <span>Arrastar com o rato para olhar</span>
-    </p>
+    <button id="room-action" class="navigation-action" type="button" hidden>
+      <span class="navigation-action__label"></span>
+      <span class="navigation-action__touch-label"></span>
+      <kbd aria-hidden="true">E</kbd>
+    </button>
+    <button id="touch-forward" class="navigation-action touch-forward" type="button">Avançar</button>
+    <div id="scene-fade" class="scene-fade" aria-hidden="true"></div>
+    <div id="space-status" class="visually-hidden" role="status">Átrio</div>
+
+    <dialog id="exhibit-details" class="exhibit-details" aria-labelledby="exhibit-title">
+      <header class="exhibit-details__header">
+        <p id="exhibit-organization" class="exhibit-details__organization"></p>
+        <h2 id="exhibit-title"></h2>
+      </header>
+      <p id="exhibit-description"></p>
+      <p class="exhibit-details__player" hidden>
+        <strong>Jogador emblemático</strong>
+        <span id="exhibit-player"></span>
+      </p>
+      <p class="exhibit-details__player" hidden>
+        <strong>Carreira</strong>
+        <span id="exhibit-career"></span>
+      </p>
+      <section class="exhibit-details__achievements" aria-labelledby="exhibit-achievements-heading" hidden>
+        <h3 id="exhibit-achievements-heading">Principais conquistas</h3>
+        <ul id="exhibit-achievements"></ul>
+      </section>
+      <section class="exhibit-details__curiosity" aria-labelledby="exhibit-fact-heading">
+        <h3 id="exhibit-fact-heading">Curiosidade</h3>
+        <p id="exhibit-fact"></p>
+      </section>
+      <p class="exhibit-details__note">Representação 3D provisória.</p>
+      <footer class="exhibit-details__footer">
+        <div id="exhibit-sources" class="exhibit-details__sources"></div>
+        <form method="dialog">
+          <button type="submit" autofocus>Fechar ficha</button>
+        </form>
+      </footer>
+    </dialog>
+
+    <aside id="navigation-guide" class="controls" aria-label="Controlos de navegação">
+      <div class="controls__instructions">
+        <span class="controls__keyboard"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para mover</span>
+        <span class="controls__touch">Mantém «Avançar» para mover</span>
+        <span>Arrasta para olhar à volta</span>
+      </div>
+      <button class="controls__close" type="button" aria-label="Fechar instruções">×</button>
+    </aside>
   </body>
 </html>
