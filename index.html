@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FootballVerse VR</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./styles/main.css">
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body>
+    <a-scene background="color: #10161C" renderer="antialias: true">
+      <a-entity id="lobby"></a-entity>
+
+      <a-entity id="visitor">
+        <a-entity
+          id="visitor-camera"
+          position="0 1.65 5.8"
+          camera="fov: 65"
+          look-controls
+          wasd-controls="acceleration: 22"
+        ></a-entity>
+      </a-entity>
+    </a-scene>
+
+    <p class="controls">
+      <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> Mover</span>
+      <span>Arrastar com o rato para olhar</span>
+    </p>
+  </body>
+</html>

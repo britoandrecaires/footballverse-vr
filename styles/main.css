@@ -1,0 +1,40 @@
+body {
+  margin: 0;
+  background: #10161c;
+  color: #eef4f3;
+  font: 0.875rem / 1.4 system-ui, sans-serif;
+}
+
+.controls {
+  position: fixed;
+  z-index: 1;
+  inset-inline-start: 1rem;
+  inset-block-end: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  max-inline-size: calc(100vw - 2rem);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #53646a;
+  border-radius: 0.4rem;
+  background: rgb(16 22 28 / 94%);
+  pointer-events: none;
+}
+
+.controls kbd {
+  display: inline-block;
+  min-inline-size: 1.35rem;
+  border: 1px solid #65777d;
+  border-radius: 0.2rem;
+  color: #b7ebdb;
+  font: inherit;
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .controls {
+    display: none;
+  }
+}
