@@ -1,3 +1,4 @@
+import { lightExhibitModel } from '../components/exhibit-lighting.js';
 import { loadExhibitModel } from '../components/exhibit-model.js';
 import { trophyModels } from '../config/trophy-models.js';
 import { trophyData } from '../data/trophies.js';
@@ -49,46 +50,6 @@ const gold = 'color: #C5A361; metalness: 0.43; roughness: 0.32';
 const silver = 'color: #CDD5DB; metalness: 0.35; roughness: 0.32';
 const glass = 'shader: flat; color: #A4C1CD; opacity: 0.1; transparent: true; depthWrite: false; side: double';
 const modelLoadReach = 4.9;
-let trophyReflection;
-
-function createTrophyReflection() {
-  const { CanvasTexture, EquirectangularReflectionMapping, SRGBColorSpace } = window.AFRAME.THREE;
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
-  const paint = canvas.getContext('2d');
-  const roomLight = paint.createLinearGradient(0, 0, 0, canvas.height);
-  roomLight.addColorStop(0, '#C7C4BE');
-  roomLight.addColorStop(0.55, '#908E89');
-  roomLight.addColorStop(1, '#393836');
-  paint.fillStyle = roomLight;
-  paint.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Soft studio reflections shared by the six display models.
-  for (const [x, y, radius] of [[62, 42, 48], [177, 52, 33]]) {
-    const panel = paint.createRadialGradient(x, y, 4, x, y, radius);
-    panel.addColorStop(0, '#FFF5E3');
-    panel.addColorStop(1, '#FFF5E300');
-    paint.fillStyle = panel;
-    paint.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  const reflection = new CanvasTexture(canvas, EquirectangularReflectionMapping);
-  reflection.colorSpace = SRGBColorSpace;
-  return reflection;
-}
-
-function lightTrophyModel(model) {
-  trophyReflection ??= createTrophyReflection();
-  model.traverse(({ material }) => {
-    for (const surface of Array.isArray(material) ? material : [material]) {
-      if (!surface?.isMeshStandardMaterial || surface.envMap === trophyReflection) continue;
-      surface.envMap = trophyReflection;
-      surface.envMapIntensity = 0.9;
-      surface.needsUpdate = true;
-    }
-  });
-}
 
 function taperedPiece(parent, y, height, bottom, top, material) {
   add(parent, 'a-cone', {
@@ -235,7 +196,7 @@ function buildCase(gallery, { id, x, z, width: worldWidth, depth: worldDepth, ya
     max: [halfWidth - inset, coverY - coverHeight / 2 - mountY - 0.05, halfDepth - inset],
   };
   const loadModel = resource?.state === 'ready' && resource.src ? () => {
-    loadExhibitModel(mount, sculpture, resource, bounds, lightTrophyModel);
+    loadExhibitModel(mount, sculpture, resource, bounds, lightExhibitModel);
   } : null;
 
   return {

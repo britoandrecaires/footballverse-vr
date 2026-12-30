@@ -1,7 +1,7 @@
 import { add, box, finishes, label } from './architecture.js';
 
 export function buildGallery(parent, room, {
-  wallPanel, accent, bays, title = room.name, titleWidth = 6.7, ambientIntensity = 1.7,
+  wallPanel, accent, bays, title = room.name, titleWidth = 6.7, titleWrapCount = 18, ambientIntensity = 1.7,
 }) {
   const { id, origin, width, depth, height, exit } = room;
   const halfWidth = width / 2;
@@ -29,7 +29,7 @@ export function buildGallery(parent, room, {
   const endWall = -halfDepth + 0.18;
   box(gallery, `0 2.26 ${endWall}`, [width - 1.2, 3.4, 0.14], wallPanel);
   box(gallery, `0 3.75 ${endWall + 0.082}`, [width - 1.6, 0.032, 0.02], accent);
-  label(gallery, title, `0 3.14 ${endWall + 0.082}`, titleWidth, 18);
+  label(gallery, title, `0 3.14 ${endWall + 0.082}`, titleWidth, titleWrapCount);
 
   const doorway = add(gallery, 'a-entity', {
     id: `exit-${id}`,

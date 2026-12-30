@@ -11,24 +11,29 @@ export const lobbyLayout = {
 };
 
 const galleryWall = -lobbyLayout.depth / 2;
+const galleryFront = galleryWall - 0.5;
 
 // Positions are in world metres. Marker heights are measured at floor level.
 export const rooms = [
   { id: 'trophies', name: 'Trophy Room', doorX: -6.25, centerX: -8.6 },
-  { id: 'jerseys', name: 'Jersey Room', doorX: 0, centerX: 0 },
+  {
+    id: 'heritage', name: 'Football Heritage Room', doorSign: 'FOOTBALL HERITAGE',
+    doorX: 0, centerX: 0, width: 14, depth: 20, frontZ: -23.5,
+  },
   { id: 'legends', name: 'Legends Room', doorX: 6.25, centerX: 8.6 },
-].map(({ id, name, doorX, centerX }) => ({
+].map(({ id, name, doorSign, doorX, centerX, width = 8, depth = 13, frontZ = galleryFront }) => ({
   id,
   name,
-  width: 8,
-  depth: 13,
+  doorSign,
+  width,
+  depth,
   height: 4.6,
   wallClearance: 0.72,
-  origin: { x: centerX, y: 0, z: galleryWall - 7 },
+  origin: { x: centerX, y: 0, z: frontZ - depth / 2 },
   entrance: { x: doorX, y: 0, z: galleryWall + 0.36 },
   entryYaw: 0, // A camera with zero yaw faces -Z, towards the galleries.
-  arrival: { x: doorX, y: 0, z: galleryWall - 2.5 },
-  exit: { x: doorX, y: 0, z: galleryWall - 0.9 },
+  arrival: { x: doorX, y: 0, z: frontZ - 2 },
+  exit: { x: doorX, y: 0, z: frontZ - 0.4 },
   lobbyReturn: { x: doorX, y: 0, z: galleryWall + 2.2, yaw: 180 },
 }));
 
@@ -48,13 +53,6 @@ export const trophyCases = [
   depth: 1.58,
   yaw: display.x < 0 ? 90 : -90,
 }));
-
-export const jerseyDisplays = [
-  { id: 'brazil-1970', x: -3.48, z: 0.75, width: 1.04, depth: 2.34 },
-  { id: 'argentina-1986', x: 3.48, z: 0.75, width: 1.04, depth: 2.34 },
-  { id: 'portugal-2016', x: -3.48, z: -2.65, width: 1.04, depth: 2.34 },
-  { id: 'france-1998', x: 3.48, z: -2.65, width: 1.04, depth: 2.34 },
-];
 
 // Local positions and axis-aligned footprints enclosing the angled plinths.
 export const legendDisplays = [

@@ -94,7 +94,7 @@ function buildGalleryFront(lobby, { width, depth }, rooms) {
     box(zone, '0 1.28 0.15', [3.83, 2.56, 0.045], finishes.graphite);
     box(zone, '0 2.94 0.16', [3.84, 0.58, 0.07], finishes.graphite);
     box(zone, '0 3.33 0.17', [4.23, 0.035, 0.025], finishes.warmLight);
-    label(zone, room.name, '0 2.94 0.205', 3.64, 15);
+    label(zone, room.doorSign ?? room.name, '0 2.94 0.205', 3.64, room.doorSign ? 22 : 15);
 
     for (const side of [-1, 1]) {
       box(zone, `${side * 0.91} 1.22 0.19`, [1.77, 2.44, 0.045], finishes.doors);

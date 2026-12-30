@@ -26,12 +26,14 @@ export function box(parent, position, [width, height, depth], material) {
 }
 
 export function label(parent, value, position, width, wrapCount, color = '#F7F1E5') {
+  // Use A-Frame's bundled Exo 2 lettering from the site's own assets.
   return add(parent, 'a-text', {
     value,
     position,
     width,
     'wrap-count': wrapCount,
-    font: 'exo2bold',
+    font: './assets/shared/fonts/Exo2Bold.fnt',
+    'font-image': './assets/shared/fonts/Exo2Bold.png',
     align: 'center',
     anchor: 'center',
     color,

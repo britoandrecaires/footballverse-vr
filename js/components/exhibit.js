@@ -17,7 +17,7 @@ export function connectExhibits(camera, dialog, exhibits) {
     if (navigation.locked || dialog.open) return;
 
     title.textContent = data.fullName ?? data.name;
-    organization.textContent = data.nationality ?? data.organization ?? `${data.competition} · ${data.year}`;
+    organization.textContent = data.category ?? data.nationality ?? data.organization ?? `${data.competition} · ${data.year}`;
     description.textContent = data.description;
     player.textContent = data.player ?? '';
     player.parentElement.hidden = !data.player;
