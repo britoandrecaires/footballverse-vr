@@ -18,7 +18,7 @@
         <a-entity
           id="visitor-camera"
           camera="fov: 65"
-          look-controls
+          look-controls="touchEnabled: false"
           wasd-controls="acceleration: 22"
         ></a-entity>
       </a-entity>
@@ -28,6 +28,7 @@
       <span class="navigation-action__label"></span>
       <span class="navigation-action__touch-label"></span>
       <kbd aria-hidden="true">E</kbd>
+      <span class="navigation-action__loading" hidden>A preparar modelo 3D…</span>
     </button>
     <button id="touch-forward" class="navigation-action touch-forward" type="button">Avançar</button>
     <div id="scene-fade" class="scene-fade" aria-hidden="true"></div>
@@ -64,11 +65,12 @@
       </footer>
     </dialog>
 
-    <aside id="navigation-guide" class="controls" aria-label="Controlos de navegação">
+    <aside id="navigation-guide" class="controls" aria-label="Controlos de navegação" hidden>
       <div class="controls__instructions">
+        <p class="controls__hint">Explora o museu e aproxima-te de uma galeria para entrar.</p>
         <span class="controls__keyboard"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para mover</span>
-        <span class="controls__touch">Mantém «Avançar» para mover</span>
-        <span>Arrasta para olhar à volta</span>
+        <span class="controls__touch">Mantém «Avançar» e arrasta a cena com outro dedo para olhar</span>
+        <span class="controls__keyboard">Arrasta para olhar à volta</span>
       </div>
       <button class="controls__close" type="button" aria-label="Fechar instruções">×</button>
     </aside>

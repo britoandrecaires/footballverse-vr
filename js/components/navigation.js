@@ -30,7 +30,7 @@ export function registerNavigation(aframe, lobby, rooms, roomObstacles) {
   spaces.set('lobby', movementBounds(lobby, [lobby.reception, lobby.trophyDisplay], lobby.visitorRadius));
 
   aframe.registerComponent('museum-navigation', {
-    after: ['wasd-controls'],
+    after: ['wasd-controls', 'look-controls'],
 
     init() {
       const { x, z } = this.el.object3D.position;
@@ -39,7 +39,7 @@ export function registerNavigation(aframe, lobby, rooms, roomObstacles) {
       this.bounds = spaces.get('lobby');
       this.spaceId = 'lobby';
       this.locked = false;
-      this.touchWalking = false;
+      this.setTouchWalking(false);
     },
 
     moveTo(spaceId, point, yaw) {
@@ -49,7 +49,7 @@ export function registerNavigation(aframe, lobby, rooms, roomObstacles) {
       this.lastX = point.x;
       this.lastZ = point.z;
 
-      // Synchronise the A-Frame 1.8.0 look-controls mouse and touch pose.
+      // Synchronise the A-Frame 1.8.0 look-controls pose after changing rooms.
       const look = this.el.components['look-controls'];
       look.yawObject.rotation.y = aframe.THREE.MathUtils.degToRad(yaw) - look.magicWindowDeltaEuler.y;
       look.pitchObject.rotation.x = -look.magicWindowDeltaEuler.x;
@@ -58,13 +58,26 @@ export function registerNavigation(aframe, lobby, rooms, roomObstacles) {
 
     setLocked(locked) {
       this.locked = locked;
-      this.touchWalking = false;
+      this.setTouchWalking(false);
       const wasd = this.el.components['wasd-controls'];
       wasd.velocity.set(0, 0, 0);
       wasd.keys = {};
       this.el.setAttribute('wasd-controls', 'enabled', !locked);
       this.el.setAttribute('look-controls', 'enabled', !locked);
       this.el.emit('visitor-controls-changed', null, false);
+    },
+
+    setTouchWalking(walking) {
+      this.touchWalking = walking;
+      if (!walking) this.touchSpeed = 0;
+    },
+
+    rotateByTouch(yawChange, pitchChange) {
+      const { yawObject, pitchObject, magicWindowDeltaEuler } = this.el.components['look-controls'];
+      const pitchLimit = Math.PI / 2 - 0.06;
+      const pitch = pitchObject.rotation.x + magicWindowDeltaEuler.x + pitchChange;
+      yawObject.rotation.y += yawChange;
+      pitchObject.rotation.x = Math.min(pitchLimit, Math.max(-pitchLimit, pitch)) - magicWindowDeltaEuler.x;
     },
 
     tick(time, delta) {
@@ -77,7 +90,9 @@ export function registerNavigation(aframe, lobby, rooms, roomObstacles) {
       }
 
       if (this.touchWalking) {
-        const distance = 2.8 * Math.min(delta, 50) / 1000;
+        const seconds = Math.min(delta, 50) / 1000;
+        this.touchSpeed = Math.min(2.8, this.touchSpeed + 14 * seconds);
+        const distance = this.touchSpeed * seconds;
         const yaw = this.el.object3D.rotation.y;
         position.x -= Math.sin(yaw) * distance;
         position.z -= Math.cos(yaw) * distance;

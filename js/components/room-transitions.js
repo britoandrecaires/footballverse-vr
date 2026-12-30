@@ -1,4 +1,4 @@
-export function connectRoomTransitions({ camera, lobby, galleries, rooms, reach, fade, status, touchForward }) {
+export function connectRoomTransitions({ camera, lobby, galleries, rooms, reach, fade, status }) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let activeRoom = null;
 
@@ -43,23 +43,6 @@ export function connectRoomTransitions({ camera, lobby, galleries, rooms, reach,
       navigation.setLocked(false);
     }
   }
-
-  touchForward.addEventListener('pointerdown', (event) => {
-    const navigation = camera.components['museum-navigation'];
-    if (!navigation || navigation.locked) return;
-    event.preventDefault();
-    touchForward.setPointerCapture(event.pointerId);
-    navigation.touchWalking = true;
-  });
-  function stopTouchWalking() {
-    const navigation = camera.components['museum-navigation'];
-    if (navigation) navigation.touchWalking = false;
-  }
-  touchForward.addEventListener('contextmenu', (event) => event.preventDefault());
-  touchForward.addEventListener('pointerup', stopTouchWalking);
-  touchForward.addEventListener('pointercancel', stopTouchWalking);
-  touchForward.addEventListener('lostpointercapture', stopTouchWalking);
-  window.addEventListener('blur', stopTouchWalking);
 
   return function getDoorAction(position) {
     if (activeRoom) {

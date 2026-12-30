@@ -147,11 +147,11 @@ test('a stalled GLB transfer is aborted and leaves the provisional exhibit in pl
 test('the visitor explores the three galleries, with bounded loading and fallback in Heritage', async (context) => {
   const root = new Element();
   const registered = new Map();
-  globalThis.document = {
+  globalThis.document = Object.assign(new EventTarget(), {
     body: new Element(),
     createElement: () => new Element(),
     querySelector: (selector) => root.querySelector(selector),
-  };
+  });
   globalThis.window = Object.assign(new EventTarget(), {
     matchMedia: () => ({ matches: true }),
     AFRAME: {
@@ -181,6 +181,7 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
   const button = root.querySelector('#room-action');
   const label = button.querySelector('.navigation-action__label');
   const touchLabel = button.querySelector('.navigation-action__touch-label');
+  const loading = button.querySelector('.navigation-action__loading');
   const dialog = root.querySelector('#exhibit-details');
   const title = dialog.querySelector('#exhibit-title');
   const note = dialog.querySelector('.exhibit-details__note');
@@ -288,6 +289,13 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
       navigation.tick(0, 16);
       assert.equal(camera.object3D.position.z, room.origin.z - 7);
       assert.equal(requests.length, 2);
+      assert.equal(loading.hidden, false);
+      button.emit('click');
+      assert.equal(title.textContent, heritageData.cafusa.name);
+      assert.equal(dialog.open, true);
+      assert.equal(loading.hidden, true);
+      dialog.close();
+      assert.equal(loading.hidden, false);
       acceptHeritageModel('soccer-jersey');
       acceptHeritageModel('fc-porto');
       await settle();
@@ -336,6 +344,7 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
         assert.ok(dialog.querySelector('#exhibit-sources').children.some((link) => /Sketchfab/.test(link.textContent)));
         dialog.close();
         assert.equal(navigation.locked, false);
+        assert.equal(loading.hidden, true);
       }
 
       moveTo(room.id, 0, -24.5);

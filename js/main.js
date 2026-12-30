@@ -2,6 +2,8 @@ import { registerNavigation } from './components/navigation.js';
 import { connectExhibits } from './components/exhibit.js';
 import { connectNearbyAction } from './components/nearby-action.js';
 import { connectRoomTransitions } from './components/room-transitions.js';
+import { connectLobbyIntro } from './components/lobby-intro.js';
+import { connectTouchNavigation } from './components/touch-navigation.js';
 import { legendDisplays, lobbyLayout, portalReach, rooms, trophyCases } from './config/museum-layout.js';
 import { heritageDisplays } from './config/heritage-displays.js';
 import { buildLobby } from './rooms/lobby.js';
@@ -36,12 +38,13 @@ const getDoorAction = connectRoomTransitions({
   camera, lobby, galleries, rooms, reach: portalReach,
   fade: document.querySelector('#scene-fade'),
   status: document.querySelector('#space-status'),
-  touchForward: document.querySelector('#touch-forward'),
 });
+const scene = document.querySelector('a-scene');
+const forward = document.querySelector('#touch-forward');
+const roomAction = document.querySelector('#room-action');
+connectTouchNavigation(camera, scene, forward);
 const getExhibitAction = connectExhibits(camera, document.querySelector('#exhibit-details'), exhibits);
-connectNearbyAction(camera, document.querySelector('#room-action'), getDoorAction, getExhibitAction);
-
-const guide = document.querySelector('#navigation-guide');
-guide.querySelector('button').addEventListener('click', () => {
-  guide.hidden = true;
+connectNearbyAction(camera, roomAction, getDoorAction, getExhibitAction);
+connectLobbyIntro({
+  guide: document.querySelector('#navigation-guide'), camera, scene, galleries, forward, roomAction,
 });

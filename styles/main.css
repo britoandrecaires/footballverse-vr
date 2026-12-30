@@ -5,6 +5,12 @@ body {
   font: 0.875rem / 1.4 system-ui, sans-serif;
 }
 
+a-scene,
+a-scene canvas {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
 .controls {
   position: fixed;
   z-index: 1;
@@ -13,7 +19,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  max-inline-size: calc(100vw - 5.5rem);
+  max-inline-size: min(30rem, calc(100vw - 5.5rem));
   box-sizing: border-box;
   padding: 0.3rem 0.35rem 0.3rem 0.8rem;
   border: 1px solid #837457;
@@ -30,6 +36,12 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 0.85rem;
+}
+
+.controls__hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
 }
 
 .controls kbd,
@@ -86,6 +98,20 @@ body {
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.navigation-action__loading {
+  position: absolute;
+  inset-block-end: calc(100% + 0.4rem);
+  inset-inline-start: 50%;
+  translate: -50%;
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.3rem;
+  background: #17191c;
+  color: #ead09e;
+  font-size: 0.75rem;
+  pointer-events: none;
 }
 
 .navigation-action:is(:hover, :focus-visible, :active) {
@@ -250,7 +276,7 @@ body {
 
 @media (pointer: coarse) {
   .controls {
-    max-inline-size: calc(100vw - 6.25rem);
+    max-inline-size: calc(100vw - 7.5rem);
   }
 
   .controls__keyboard,

@@ -64,6 +64,7 @@ export function connectExhibits(camera, dialog, exhibits) {
       kind: 'exhibit',
       label: 'Press E to explore',
       touchLabel: nearest.touchLabel ?? 'Explorar peça',
+      modelPending: nearest.modelPending,
       setHighlighted: nearest.setHighlighted,
       activate: () => openExhibit(nearest),
     };

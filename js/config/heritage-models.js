@@ -1,4 +1,5 @@
 const assetDirectory = './assets/heritage-originals/';
+const optimizedDirectory = './assets/heritage-optimized/';
 
 export const heritageModelLoading = { reach: 4, maxConcurrent: 2, timeoutMs: 90_000 };
 
@@ -9,19 +10,19 @@ export const heritageModels = {
     scale: '1.69 1.69 1.69', position: '-0.027304 -0.226396 0.068109', rotation: '0 90 0',
   },
   botafogo: {
-    src: `${assetDirectory}botafogo_2007_-_camisa_titular_listrada.glb`,
+    src: `${optimizedDirectory}botafogo_2007_-_camisa_titular_listrada-optimized.glb`,
     scale: '2.12 2.12 2.12', position: '-0.003392 -2.509076 0.1171', rotation: '0 0 0',
   },
   corinthians: {
-    src: `${assetDirectory}jersey_nike_corinthians.glb`,
+    src: `${optimizedDirectory}jersey_nike_corinthians-optimized.glb`,
     scale: '2.32 2.32 2.32', position: '0.001447 -3.037556 0.05243', rotation: '0 0 0',
   },
   'internacional-goalkeeper': {
-    src: `${assetDirectory}internacional_goalkeeper_jersey_free.glb`,
+    src: `${optimizedDirectory}internacional_goalkeeper_jersey_free-optimized.glb`,
     scale: '0.79 0.79 0.79', position: '0 -0.04 0.153', rotation: '0 0 0',
   },
   internacional: {
-    src: `${assetDirectory}internacional_-_colorado_de_porto_alegre.glb`,
+    src: `${optimizedDirectory}internacional_-_colorado_de_porto_alegre-optimized.glb`,
     scale: '0.80 0.80 0.80', position: '0.000007 -0.05 0.096978', rotation: '0 0 0',
   },
   'fc-porto': {
@@ -31,11 +32,11 @@ export const heritageModels = {
     roughness: 0.88,
   },
   galatasaray: {
-    src: `${assetDirectory}mauro_icardi__the_galatasaray_no._9.glb`,
+    src: `${optimizedDirectory}mauro_icardi__the_galatasaray_no._9-optimized.glb`,
     scale: '0.99 0.99 0.99', position: '0.000435 -0.526088 0.091325', rotation: '0 0 0',
   },
   marseille: {
-    src: `${assetDirectory}maillot_olympique_de_marseille.glb`,
+    src: `${optimizedDirectory}maillot_olympique_de_marseille-optimized.glb`,
     scale: '0.213 0.213 0.213', position: '-0.004459 -2.679604 0.103528', rotation: '0 0 0',
     alphaCutoff: 0.5,
   },

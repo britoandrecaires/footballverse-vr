@@ -1,5 +1,6 @@
 export function connectNearbyModels(camera, gallery, spaceId, exhibits, { reach, maxConcurrent }) {
   const pending = new Set(exhibits);
+  for (const exhibit of pending) exhibit.modelPending = true;
   let loading = 0;
 
   function loadNearbyModels() {
@@ -15,6 +16,8 @@ export function connectNearbyModels(camera, gallery, spaceId, exhibits, { reach,
       loading += 1;
       exhibit.loadModel().finally(() => {
         loading -= 1;
+        exhibit.modelPending = false;
+        camera.emit('exhibit-model-settled', null, false);
         loadNearbyModels();
       });
     }

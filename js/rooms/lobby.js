@@ -1,152 +1,177 @@
-import { add, box, finishes, label } from './architecture.js';
+import { add, label } from './architecture.js';
+import { buildLobbyArchitecture, lobbyContactShadow, lobbyDiffuser, lobbyProfile, lobbyTrim } from './lobby-architecture.js';
+import { buildLobbySculpture } from './lobby-sculpture.js';
 
-function buildArchitecture(lobby, { width, depth, height, reception }) {
-  const halfWidth = width / 2;
-  const halfDepth = depth / 2;
+const lettering = '#39433F';
+const doorRecess = 'color: #868680; roughness: 0.79';
+const joints = 'color: #ABA295; roughness: 0.88';
+const galleryAccents = { trophies: 'champagne', heritage: 'darkOak', legends: 'aluminium' };
 
-  // The promenade is inset into the surrounding stone floor.
-  box(lobby, '0 -0.12 0', [width, 0.2, depth], finishes.stone);
-  box(lobby, '0 -0.02 0', [5.8, 0.04, depth], finishes.terrazzo);
-  for (const side of [-1, 1]) {
-    const floorX = side * (halfWidth + 2.9) / 2;
-    box(lobby, `${floorX} -0.02 0`, [halfWidth - 2.9, 0.04, depth], finishes.stone);
-    box(lobby, `${side * 2.77} 0.001 0`, [0.026, 0.004, depth], finishes.inlay);
-  }
-  add(lobby, 'a-ring', {
-    position: `0 0.009 ${reception.z}`,
-    rotation: '-90 0 0',
-    'radius-inner': 2.3,
-    'radius-outer': 2.34,
-    'segments-theta': 48,
-    material: finishes.inlay,
+function buildLighting(lobby, { height }) {
+  add(lobby, 'a-entity', { light: 'type: ambient; color: #FFF7EA; intensity: 0.59' });
+  add(lobby, 'a-entity', {
+    light: 'type: hemisphere; color: #F7FDFF; groundColor: #D8C5A8; intensity: 1.04',
   });
-  box(lobby, `0 0.005 ${reception.z}`, [5.52, 0.006, 0.025], finishes.inlay);
-
-  box(lobby, `0 ${height + 0.1} 0`, [width, 0.2, depth], finishes.graphite);
-  for (const side of [-1, 1]) {
-    box(lobby, `0 ${height / 2} ${side * halfDepth}`, [width, height, 0.32], finishes.wall);
-    box(lobby, `${side * halfWidth} ${height / 2} 0`, [0.32, height, depth], finishes.wall);
-    box(lobby, `${side * (halfWidth - 0.2)} 0.21 0`, [0.12, 0.42, depth - 0.32], finishes.graphite);
-    box(lobby, `${side * (halfWidth - 0.31)} ${height - 1.03} 0`, [0.3, 0.52, depth - 0.32], finishes.slate);
-    box(lobby, `${side * (halfWidth - 0.47)} ${height - 1.28} 0`, [0.024, 0.038, depth - 0.4], finishes.warmLight);
-
-    // Recessed wall panels between full-height pilasters.
-    for (const z of [-6.4, -2.15, 2.15, 6.4]) {
-      box(lobby, `${side * (halfWidth - 0.19)} 2.63 ${z}`, [0.14, 3.84, 3.77], finishes.slate);
-    }
-    for (const z of [-8.45, -4.25, 0, 4.25, 8.45]) {
-      box(lobby, `${side * (halfWidth - 0.33)} ${height / 2} ${z}`, [0.62, height, 0.39], finishes.steel);
-      box(lobby, `${side * (halfWidth - 0.652)} 2.9 ${z}`, [0.025, 4.38, 0.06], finishes.brass);
-    }
-  }
-
-  for (const z of [-5.7, -1.9, 1.9, 5.7]) {
-    box(lobby, `0 ${height - 0.29} ${z}`, [width - 0.32, 0.34, 0.48], finishes.slate);
-    box(lobby, `0 ${height - 0.47} ${z}`, [8.35, 0.02, 0.035], finishes.whiteLight);
-  }
+  add(lobby, 'a-entity', {
+    light: 'type: directional; color: #F7F9FF; intensity: 1.72',
+    position: `-6 ${height + 3} 4`,
+  });
 }
 
-function buildLighting(lobby, { height, depth }) {
-  add(lobby, 'a-entity', { light: 'type: ambient; color: #E8EDF4; intensity: 1.55' });
-  add(lobby, 'a-entity', {
-    light: 'type: directional; color: #FFF4DF; intensity: 1.7',
-    position: `-4 ${height} 6`,
-  });
-  add(lobby, 'a-entity', {
-    light: 'type: point; color: #F5D6A5; intensity: 21; distance: 9; decay: 2',
-    position: `0 ${height - 1} ${-depth / 2 + 2.9}`,
-  });
+function buildPortal(portal, title, width, { entrance = false, accent } = {}) {
+  const opening = width - 0.84;
+  const jambX = width / 2 - 0.237;
+  const leafHalf = opening / 4;
+
+  // Returns and a folded metal lining give each doorway a recessed threshold.
+  lobbyTrim(portal, [[0, 1.7, -0.084, width - 0.18, 3.4, 0.19]], doorRecess);
+  lobbyTrim(portal, [
+    [0, 3.775, 0.07, width, 0.63, 0.83],
+    [-jambX, 1.75, 0.07, 0.474, 3.5, 0.83],
+    [jambX, 1.75, 0.07, 0.474, 3.5, 0.83],
+  ], 'limestone');
+
+  const lining = [[0, 3.392, 0.19, opening + 0.08, 0.047, 0.5]];
+  const frames = [];
+  const infill = [];
+  const handles = [];
+  for (const side of [-1, 1]) {
+    const x = side * leafHalf;
+    lining.push([side * (opening / 2 - 0.045), 1.69, 0.193, 0.045, 3.38, 0.505]);
+    frames.push(
+      [x - leafHalf + 0.086, 1.64, 0.112, 0.112, 3.2, 0.077],
+      [x + leafHalf - 0.086, 1.64, 0.112, 0.112, 3.2, 0.077],
+      [x, 3.18, 0.112, leafHalf * 2 - 0.047, 0.115, 0.077],
+      [x, 0.863, 0.112, leafHalf * 2 - 0.047, 0.05, 0.077],
+    );
+    infill.push([x, 0.442, 0.117, leafHalf * 2 - 0.102, 0.80, 0.056]);
+    handles.push([side * 0.198, 1.282, 0.185, 0.035, 0.59, 0.045]);
+    add(portal, 'a-plane', {
+      position: `${x} 1.99 0.117`,
+      width: leafHalf * 2 - 0.20, height: 2.26,
+      'lobby-surface': 'glass',
+    });
+  }
+  lobbyTrim(portal, lining, 'aluminium');
+  lobbyTrim(portal, frames, 'champagne');
+  lobbyTrim(portal, infill, entrance ? 'darkOak' : 'oak');
+  lobbyTrim(portal, handles, 'champagne');
+  lobbyTrim(portal, [[0, 3.367, 0.33, opening - 0.09, 0.022, 0.081]], lobbyDiffuser);
+  lobbyTrim(portal, [[0, 3.775, 0.489, width - 0.66, 0.401, 0.046]], 'ivory');
+  label(portal, title, '0 3.77 0.517', Math.min(3.88, width - 0.93), title.length + 2, lettering);
+  if (accent) {
+    lobbyTrim(portal, [
+      [-1.89, 3.775, 0.515, 0.082, 0.21, 0.011],
+      [1.89, 3.775, 0.515, 0.082, 0.21, 0.011],
+    ], accent);
+  }
 }
 
 function buildEntrance(lobby, { depth }) {
   const entrance = add(lobby, 'a-entity', {
     id: 'main-entrance',
-    position: `0 0 ${depth / 2 - 0.38}`,
+    position: `0 0 ${depth / 2 - 0.36}`,
     rotation: '0 180 0',
   });
-
-  box(entrance, '0 1.94 0', [6.8, 3.88, 0.46], finishes.slate);
-  box(entrance, '0 1.53 0.245', [4.5, 3.06, 0.04], finishes.graphite);
-  box(entrance, '0 3.2 0.24', [5.3, 0.05, 0.12], finishes.warmLight);
-  label(entrance, 'Main Entrance', '0 3.51 0.245', 5.8, 20);
-
-  for (const side of [-1, 1]) {
-    box(entrance, `${side * 1.09} 1.46 0.29`, [2.12, 2.92, 0.05], finishes.doors);
-    box(entrance, `${side * 0.18} 1.36 0.33`, [0.05, 0.53, 0.06], finishes.brass);
-    box(entrance, `${side * 2.48} 1.57 0.3`, [0.15, 3.14, 0.18], finishes.brass);
-  }
+  buildPortal(entrance, 'MAIN ENTRANCE', 5.57, { entrance: true });
 }
 
 function buildGalleryFront(lobby, { width, depth }, rooms) {
-  const wallZ = -depth / 2 + 0.18;
-  box(lobby, `0 4.32 ${wallZ}`, [width - 0.32, 1.37, 0.23], finishes.graphite);
-  box(lobby, `0 3.68 ${wallZ + 0.125}`, [width - 1.05, 0.032, 0.024], finishes.warmLight);
-  label(lobby, 'FootballVerse VR', `0 4.37 ${wallZ + 0.13}`, 10.1, 19);
+  const wallZ = -depth / 2;
+  const elevation = add(lobby, 'a-entity', { id: 'lobby-gallery-front', position: `0 0 ${wallZ}` });
+  lobbyTrim(elevation, [
+    [0, 2.76, 0.183, width - 0.32, 5.52, 0.055],
+    [0, 4.65, 0.263, width - 0.32, 1.07, 0.121],
+  ], 'ivory');
+
+  const wallPanels = [];
+  const grooves = [];
+  for (const x of [-9.55, -3.13, 3.13, 9.55]) {
+    wallPanels.push([x, 2.18, 0.239, 1.21, 3.88, 0.103]);
+    for (let i = -4; i <= 4; i++) grooves.push([x + i * 0.126, 2.18, 0.301, 0.031, 3.88, 0.029]);
+  }
+  lobbyTrim(elevation, wallPanels, 'oak');
+  lobbyTrim(elevation, grooves, 'darkOak');
+
+  lobbyTrim(elevation, [[0, 5.19, 0.35, width - 0.55, 0.055, 0.125]], 'aluminium');
+  lobbyTrim(elevation, [[0, 5.158, 0.39, width - 1.0, 0.016, 0.043]], lobbyDiffuser);
+
+  const identity = add(elevation, 'a-entity', { id: 'lobby-identity', position: '0 4.64 0.344' });
+  lobbyTrim(identity, [[0, 0, 0, 8.44, 0.87, 0.075]], 'limestone');
+  lobbyTrim(identity, [
+    [0, -0.334, 0.047, 1.84, 0.022, 0.024],
+    [-4.24, 0, 0.034, 0.026, 0.82, 0.031],
+    [4.24, 0, 0.034, 0.026, 0.82, 0.031],
+  ], 'champagne');
+  label(identity, 'FOOTBALLVERSE VR', '0 0.058 0.041', 6.62, 18, lettering);
 
   for (const room of rooms) {
     const zone = add(lobby, 'a-entity', {
-      id: `zone-${room.id}`,
-      position: room.entrance,
-      rotation: `0 ${room.entryYaw} 0`,
+      id: `zone-${room.id}`, position: room.entrance, rotation: `0 ${room.entryYaw} 0`,
     });
-
-    box(zone, '0 1.75 0', [4.48, 3.5, 0.28], finishes.slate);
-    box(zone, '0 1.28 0.15', [3.83, 2.56, 0.045], finishes.graphite);
-    box(zone, '0 2.94 0.16', [3.84, 0.58, 0.07], finishes.graphite);
-    box(zone, '0 3.33 0.17', [4.23, 0.035, 0.025], finishes.warmLight);
-    label(zone, room.doorSign ?? room.name, '0 2.94 0.205', 3.64, room.doorSign ? 22 : 15);
-
-    for (const side of [-1, 1]) {
-      box(zone, `${side * 0.91} 1.22 0.19`, [1.77, 2.44, 0.045], finishes.doors);
-      box(zone, `${side * 0.13} 1.15 0.23`, [0.041, 0.4, 0.05], finishes.brass);
-      box(zone, `${side * 2.05} 1.47 0.19`, [0.12, 2.69, 0.11], finishes.steel);
-    }
+    buildPortal(zone, (room.doorSign ?? room.name).toUpperCase(), 4.8, {
+      accent: galleryAccents[room.id],
+    });
   }
 }
 
 function buildReception(lobby, { x, z, width, depth }) {
   const desk = add(lobby, 'a-entity', { id: 'reception', position: `${x} 0 ${z}` });
+  const stoneHalf = width / 2 - 0.052;
+  lobbyContactShadow(desk, 0, 0.051, width + 1.05, depth + 0.91);
+  lobbyTrim(desk, [[0, 0.092, 0.012, width - 0.49, 0.18, depth - 0.39]], joints);
+  lobbyTrim(desk, [[0, 0.56, -0.138, width - 0.16, 0.78, depth - 0.33]], 'oak');
 
-  box(desk, '0 0.08 0', [width - 0.23, 0.16, depth - 0.16], finishes.graphite);
-  box(desk, '0 0.55 0', [width - 0.11, 0.83, depth - 0.08], finishes.slate);
-  box(desk, '0 1.01 0', [width, 0.11, depth], finishes.steel);
-  box(desk, `0 0.53 ${depth / 2 - 0.016}`, [width - 0.44, 0.55, 0.06], finishes.graphite);
-  box(desk, `0 0.28 ${depth / 2 + 0.017}`, [width - 0.44, 0.024, 0.018], finishes.brass);
-  label(desk, 'RECEPTION', `0 0.55 ${depth / 2 + 0.018}`, 2.72, 17, '#F2DAB0');
+  // A honed slab forms the public face and turns the corners of the bench.
+  lobbyProfile(desk,
+    [[-stoneHalf + 0.11, 0.192], [stoneHalf - 0.11, 0.192], [stoneHalf, 0.30],
+      [stoneHalf, 0.988], [-stoneHalf, 0.988], [-stoneHalf, 0.30]],
+    0.282, depth / 2 - 0.329, 'ivory', 0.018);
+  lobbyTrim(desk, [
+    [-stoneHalf + 0.106, 0.565, -0.038, 0.188, 0.776, depth - 0.18],
+    [stoneHalf - 0.106, 0.565, -0.038, 0.188, 0.776, depth - 0.18],
+  ], 'limestone');
+
+  const capHalf = width / 2 - 0.025;
+  lobbyProfile(desk, [[-capHalf, 1.004], [capHalf, 1.004], [capHalf, 1.048], [-capHalf, 1.048]],
+    -depth / 2 + 0.025, depth - 0.05, 'darkOak', 0.012);
+  lobbyTrim(desk, [[0, 0.157, 0.451, width - 0.61, 0.018, 0.109]], lobbyDiffuser);
+  lobbyTrim(desk, [[0, 0.45, depth / 2 - 0.025, 0.63, 0.019, 0.022]], 'champagne');
+  label(desk, 'FOOTBALLVERSE VR', `0 0.61 ${depth / 2 - 0.021}`, 2.63, 18, lettering);
 }
 
 function buildTrophyDisplay(lobby, { x, z, width, depth }) {
   const display = add(lobby, 'a-entity', { id: 'trophy-display', position: `${x} 0 ${z}` });
-
-  box(display, '0 0.06 0', [width, 0.12, depth], finishes.brass);
-  box(display, '0 0.44 0', [width - 0.1, 0.76, depth - 0.1], finishes.graphite);
-  box(display, '0 0.84 0', [width, 0.07, depth], finishes.steel);
-  box(display, '0 0.94 0', [0.52, 0.13, 0.52], finishes.slate);
+  lobbyContactShadow(display, 0, 0, width + 0.42, depth + 0.42);
+  lobbyTrim(display, [[0, 0.07, 0, width - 0.18, 0.14, depth - 0.18]], 'darkOak');
+  lobbyTrim(display, [[0, 0.49, 0, width, 0.73, depth]], 'ivory');
+  lobbyTrim(display, [[0, 0.87, 0, width, 0.05, depth]], 'limestone');
 
   add(display, 'a-cylinder', {
-    position: '0 1.1 0', radius: 0.16, height: 0.19, 'segments-radial': 16, material: finishes.brass,
+    position: '0 1.02 0', radius: 0.175, height: 0.27, 'segments-radial': 24, 'lobby-surface': 'champagne',
   });
   add(display, 'a-cone', {
-    position: '0 1.42 0', 'radius-bottom': 0.12, 'radius-top': 0.36, height: 0.47,
-    'segments-radial': 24, 'open-ended': true, material: `${finishes.brass}; side: double`,
+    position: '0 1.37 0', 'radius-bottom': 0.125, 'radius-top': 0.34, height: 0.48,
+    'segments-radial': 32, 'open-ended': true, material: 'side: double', 'lobby-surface': 'champagne',
   });
   add(display, 'a-torus', {
-    position: '0 1.65 0', rotation: '90 0 0', radius: 0.36,
-    'radius-tubular': 0.026, 'segments-radial': 8, 'segments-tubular': 24, material: finishes.brass,
+    position: '0 1.61 0', rotation: '90 0 0', radius: 0.34,
+    'radius-tubular': 0.024, 'segments-radial': 8, 'segments-tubular': 32, 'lobby-surface': 'champagne',
   });
   for (const side of [-1, 1]) {
     add(display, 'a-torus', {
-      position: `${side * 0.35} 1.47 0`, scale: '0.8 1.15 1', radius: 0.13,
-      'radius-tubular': 0.024, 'segments-radial': 8, 'segments-tubular': 16, material: finishes.brass,
+      position: `${side * 0.34} 1.40 0`, scale: '0.8 1.15 1', radius: 0.134,
+      'radius-tubular': 0.022, 'segments-radial': 8, 'segments-tubular': 18, 'lobby-surface': 'champagne',
     });
   }
 }
 
 export function buildLobby(lobby, layout, rooms) {
-  buildArchitecture(lobby, layout);
+  buildLobbyArchitecture(lobby, layout);
   buildLighting(lobby, layout);
   buildEntrance(lobby, layout);
   buildGalleryFront(lobby, layout, rooms);
   buildReception(lobby, layout.reception);
+  buildLobbySculpture(lobby, layout);
   buildTrophyDisplay(lobby, layout.trophyDisplay);
 }
