@@ -11,6 +11,8 @@ export function connectExhibits(camera, dialog, exhibits) {
   const note = dialog.querySelector('.exhibit-details__note');
   const defaultNote = note.textContent;
   const sources = dialog.querySelector('#exhibit-sources');
+  const credits = dialog.querySelector('.exhibit-details__credits');
+  const body = dialog.querySelector('.exhibit-details__body');
 
   function openExhibit({ data }) {
     const navigation = camera.components['museum-navigation'];
@@ -39,7 +41,9 @@ export function connectExhibits(camera, dialog, exhibits) {
       link.rel = 'noopener noreferrer';
       return link;
     }));
+    credits.open = false;
     dialog.showModal();
+    body.scrollTop = 0;
     navigation.setLocked(true);
   }
 
@@ -49,18 +53,18 @@ export function connectExhibits(camera, dialog, exhibits) {
 
   return function getExhibitAction(spaceId, position) {
     let nearest;
-    let bestDistance = exhibitReach;
+    let bestDistance = Infinity;
     for (const exhibit of exhibits) {
       if (exhibit.spaceId !== spaceId) continue;
       const distance = Math.hypot(position.x - exhibit.x, position.z - exhibit.z);
-      if (distance > bestDistance) continue;
+      if (distance > bestDistance || distance > (exhibit.reach ?? exhibitReach)) continue;
       nearest = exhibit;
       bestDistance = distance;
     }
     if (!nearest) return null;
 
     return {
-      id: `exhibit-${nearest.data.id}`,
+      id: `exhibit-${nearest.id ?? nearest.data.id}`,
       kind: 'exhibit',
       label: 'Press E to explore',
       touchLabel: nearest.touchLabel ?? 'Explorar peça',

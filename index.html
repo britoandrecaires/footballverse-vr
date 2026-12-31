@@ -6,7 +6,7 @@
     <title>FootballVerse VR</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./styles/main.css">
-    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script src="./assets/vendor/aframe-1.8.0/aframe.min.js"></script>
     <script type="module" src="./js/main.js"></script>
   </head>
   <body>
@@ -36,33 +36,38 @@
 
     <dialog id="exhibit-details" class="exhibit-details" aria-labelledby="exhibit-title">
       <header class="exhibit-details__header">
-        <p id="exhibit-organization" class="exhibit-details__organization"></p>
-        <h2 id="exhibit-title"></h2>
-      </header>
-      <p id="exhibit-description"></p>
-      <p class="exhibit-details__player" hidden>
-        <strong>Jogador emblemático</strong>
-        <span id="exhibit-player"></span>
-      </p>
-      <p class="exhibit-details__player" hidden>
-        <strong>Carreira</strong>
-        <span id="exhibit-career"></span>
-      </p>
-      <section class="exhibit-details__achievements" aria-labelledby="exhibit-achievements-heading" hidden>
-        <h3 id="exhibit-achievements-heading">Principais conquistas</h3>
-        <ul id="exhibit-achievements"></ul>
-      </section>
-      <section class="exhibit-details__curiosity" aria-labelledby="exhibit-fact-heading">
-        <h3 id="exhibit-fact-heading">Curiosidade</h3>
-        <p id="exhibit-fact"></p>
-      </section>
-      <p class="exhibit-details__note">Representação 3D provisória.</p>
-      <footer class="exhibit-details__footer">
-        <div id="exhibit-sources" class="exhibit-details__sources"></div>
-        <form method="dialog">
-          <button type="submit" autofocus>Fechar ficha</button>
+        <div>
+          <p id="exhibit-organization" class="exhibit-details__organization"></p>
+          <h2 id="exhibit-title"></h2>
+        </div>
+        <form method="dialog" class="exhibit-details__close">
+          <button type="submit" aria-label="Fechar ficha" title="Fechar ficha" autofocus>×</button>
         </form>
-      </footer>
+      </header>
+      <div class="exhibit-details__body">
+        <p id="exhibit-description"></p>
+        <p class="exhibit-details__player" hidden>
+          <strong>Jogador emblemático</strong>
+          <span id="exhibit-player"></span>
+        </p>
+        <p class="exhibit-details__player" hidden>
+          <strong>Carreira</strong>
+          <span id="exhibit-career"></span>
+        </p>
+        <section class="exhibit-details__achievements" aria-labelledby="exhibit-achievements-heading" hidden>
+          <h3 id="exhibit-achievements-heading">Principais conquistas</h3>
+          <ul id="exhibit-achievements"></ul>
+        </section>
+        <section class="exhibit-details__curiosity" aria-labelledby="exhibit-fact-heading">
+          <h3 id="exhibit-fact-heading">Curiosidade</h3>
+          <p id="exhibit-fact"></p>
+        </section>
+        <p class="exhibit-details__note">Representação 3D provisória.</p>
+        <details class="exhibit-details__credits">
+          <summary>Fontes e créditos</summary>
+          <div id="exhibit-sources" class="exhibit-details__sources"></div>
+        </details>
+      </div>
     </dialog>
 
     <aside id="navigation-guide" class="controls" aria-label="Controlos de navegação" hidden>

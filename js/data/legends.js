@@ -73,4 +73,50 @@ export const legendData = {
       { label: 'FIFA · Seleção argentina', url: 'https://www.fifa.com/en/articles/lionel-messi-argentina-career' },
     ],
   },
+  neymar: {
+    id: 'neymar',
+    name: 'Neymar',
+    fullName: 'Neymar da Silva Santos Júnior',
+    category: 'Brasil · Avançado',
+    description: 'Revelado pelo Santos, Neymar destacou-se pelo drible e pela criatividade no ataque. Jogou no FC Barcelona e no Paris Saint-Germain.',
+    achievements: [
+      'Vencedor da Liga dos Campeões de 2014/15 pelo FC Barcelona.',
+      'Medalha de ouro no torneio olímpico de futebol do Rio 2016 pelo Brasil.',
+    ],
+    fact: 'Converteu a grande penalidade decisiva na final olímpica de 2016 frente à Alemanha.',
+    sources: [
+      { label: 'Comité Olímpico do Brasil · Perfil', url: 'https://www.cob.org.br/time-brasil/medalhistas-olimpicos/neymar-da-silva-santos-junior' },
+      { label: 'FC Barcelona · Carreira', url: 'https://www.fcbarcelona.com/en/news/3925551/neymar-da-silva/amp' },
+    ],
+  },
+  haaland: {
+    id: 'haaland',
+    name: 'Erling Haaland',
+    category: 'Noruega · Ponta de lança',
+    description: 'Avançado conhecido pela capacidade de finalização e pelos movimentos na área. Passou pelo Borussia Dortmund antes de rumar ao Manchester City.',
+    achievements: [
+      'Vencedor da Taça da Alemanha de 2020/21 pelo Borussia Dortmund.',
+      'Vencedor da Premier League, da Taça de Inglaterra e da Liga dos Campeões de 2022/23 pelo Manchester City.',
+    ],
+    fact: 'Conquistou a Bota de Ouro da Premier League na sua primeira época em Inglaterra.',
+    sources: [
+      { label: 'Manchester City · Perfil', url: 'https://www.mancity.com/players/erling-haaland' },
+      { label: 'Manchester City · Época 2022/23', url: 'https://www.mancity.com/annualreport2023/mens-team/' },
+    ],
+  },
+  neuer: {
+    id: 'neuer',
+    name: 'Manuel Neuer',
+    category: 'Alemanha · Guarda-redes',
+    description: 'Formado no Schalke 04, Neuer destacou-se no Bayern München e na seleção alemã. A sua saída da baliza e o jogo com os pés tornaram-se marcas da sua posição.',
+    achievements: [
+      'Campeão do mundo em 2014 pela Alemanha.',
+      'Vencedor da Liga dos Campeões de 2012/13 e de 2019/20 pelo Bayern München.',
+    ],
+    fact: 'Começou a jogar como guarda-redes nas camadas jovens do Schalke 04.',
+    sources: [
+      { label: 'FC Bayern · Perfil e títulos', url: 'https://fcbayern.com/en/teams/first-team/manuel-neuer' },
+      { label: 'Manuel Neuer · Carreira', url: 'https://manuel-neuer.com/en/athlete' },
+    ],
+  },
 };

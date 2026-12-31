@@ -185,6 +185,8 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
   const dialog = root.querySelector('#exhibit-details');
   const title = dialog.querySelector('#exhibit-title');
   const note = dialog.querySelector('.exhibit-details__note');
+  const credits = dialog.querySelector('.exhibit-details__credits');
+  const cardBody = dialog.querySelector('.exhibit-details__body');
   const galleries = root.querySelector('#galleries').children;
   const gallery = galleries.find((node) => node.attributes.id === 'room-trophies');
   const heritageGallery = galleries.find((node) => node.attributes.id === 'room-heritage');
@@ -214,6 +216,7 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
   const requests = [];
   context.mock.method(globalThis, 'fetch', async (src) => {
     requests.push(src);
+    if (src.includes('/legends-originals/')) return new Response('', { status: 404 });
     return new Response('mock GLB');
   });
 
@@ -388,25 +391,38 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
       const x = room.origin.x + display.x;
       const z = room.origin.z + display.z;
       const side = Math.sign(display.x);
+      let rim;
       if (isTrophyRoom) {
         moveTo(room.id, room.origin.x, z);
         camera.object3D.position.x = x;
         navigation.tick(0, 16);
         assert.ok(Math.abs(camera.object3D.position.x - (x - side * (display.width / 2 + lobbyLayout.visitorRadius))) < 1e-8);
         assert.equal(touchLabel.textContent, 'Explorar troféu');
+        rim = gallery.children.find((node) => node.attributes.id === `case-${display.id}`)
+          .children.find((node) => node.attributes.position === '0 0.79 0');
+        assert.ok(rim.attributes.material > 0);
       } else {
-        moveTo(room.id, x - side * 0.9, z);
+        moveTo(room.id, room.origin.x + display.interactionX, room.origin.z + display.interactionZ);
+        assert.equal(touchLabel.textContent, 'Explorar jogador');
       }
       assert.equal(label.textContent, 'Press E to explore');
+      credits.open = true;
+      cardBody.scrollTop = 320;
       if (cards++ % 2) pressE();
       else button.emit('click');
       assert.equal(navigation.locked, true);
       assert.equal(dialog.open, true);
-      const details = catalogue[display.id];
+      assert.equal(credits.open, false);
+      assert.equal(cardBody.scrollTop, 0);
+      if (rim) assert.equal(rim.attributes.material, 0);
+      const details = catalogue[display.player ?? display.id];
       assert.equal(title.textContent, details.fullName ?? details.name);
-      assert.equal(note.textContent, details.note ?? provisional);
+      assert.equal(note.textContent, isTrophyRoom ? details.note ?? provisional :
+        `${display.note} Modelo de ${display.author} (CC BY 4.0).`);
       dialog.close();
       assert.equal(navigation.locked, false);
+      if (rim) assert.ok(rim.attributes.material > 0);
+      if (!isTrophyRoom) await settle();
     }
     moveTo(room.id, room.exit.x, room.exit.z - 0.5);
     assert.equal(label.textContent, 'Voltar ao átrio');
@@ -414,7 +430,7 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
     await settle();
     assert.equal(navigation.spaceId, 'lobby');
   }
-  assert.equal(cards, 10);
+  assert.equal(cards, 16);
   assert.equal(countModels(), 6);
 
   const trophyRoom = rooms[0];
@@ -441,7 +457,12 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
   const oversized = mountFor('recopa');
   oversized.children[1].object3D.bounds = { min: [-2, 0, -0.2], max: [2, 3, 0.2] };
   oversized.children[1].emit('model-loaded');
-  assert.equal(warn.mock.callCount(), 3);
+  const legendRequests = requests.filter((src) => src.includes('/legends-originals/'));
+  assert.equal(legendRequests.length, 10);
+  assert.equal(new Set(legendRequests).size, 10);
+  const warnings = warn.mock.calls.map(({ arguments: [message] }) => message);
+  assert.equal(warnings.filter((message) => message.includes('/legends-originals/')).length, 10);
+  assert.equal(warnings.filter((message) => !message.includes('/legends-originals/')).length, 3);
   assert.equal(oversized.children.length, 1);
   assert.equal(oversized.children[0].attributes.visible, true);
 });

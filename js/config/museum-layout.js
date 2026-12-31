@@ -54,10 +54,4 @@ export const trophyCases = [
   yaw: display.x < 0 ? 90 : -90,
 }));
 
-// Local positions and axis-aligned footprints enclosing the angled plinths.
-export const legendDisplays = [
-  { id: 'pele', x: -2.6, z: 0.6, width: 2.12, depth: 1.82, yaw: 32 },
-  { id: 'maradona', x: 2.6, z: 0.6, width: 2.12, depth: 1.82, yaw: -32 },
-  { id: 'ronaldo', x: -2.6, z: -2.95, width: 2.12, depth: 1.82, yaw: 32 },
-  { id: 'messi', x: 2.6, z: -2.95, width: 2.12, depth: 1.82, yaw: -32 },
-];
+export { legendDisplays } from './legends-displays.js';

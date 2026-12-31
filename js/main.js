@@ -31,7 +31,7 @@ const legendsRoom = rooms.find(({ id }) => id === 'legends');
 const exhibits = [
   ...buildTrophyCases(galleries.get(trophyRoom.id), trophyRoom, trophyCases, camera),
   ...buildHeritageDisplays(galleries.get(heritageRoom.id), heritageRoom, camera),
-  ...buildLegendDisplays(galleries.get(legendsRoom.id), legendsRoom, legendDisplays),
+  ...buildLegendDisplays(galleries.get(legendsRoom.id), legendsRoom, legendDisplays, camera),
 ];
 
 const getDoorAction = connectRoomTransitions({
@@ -46,5 +46,5 @@ connectTouchNavigation(camera, scene, forward);
 const getExhibitAction = connectExhibits(camera, document.querySelector('#exhibit-details'), exhibits);
 connectNearbyAction(camera, roomAction, getDoorAction, getExhibitAction);
 connectLobbyIntro({
-  guide: document.querySelector('#navigation-guide'), camera, scene, galleries, forward, roomAction,
+  guide: document.querySelector('#navigation-guide'), camera, scene, lobby, galleries, forward, roomAction,
 });
