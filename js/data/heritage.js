@@ -80,7 +80,7 @@ export const heritageData = {
     fact: 'O Galatasaray anunciou a chegada de Mauro Icardi por empréstimo em setembro de 2022 e identifica-o com o n.º 9 no seu perfil oficial.',
     ...credits('6 (Atahan3D)', 'CC BY 4.0',
       'https://sketchfab.com/3d-models/mauro-icardi-the-galatasaray-no-9-e0d70da10923428aa95c8ce9c862ce00',
-      { label: 'Mauro Icardi · Galatasaray', url: 'https://www.galatasaray.org/p/9-mauro-icardi/3028' }),
+      { label: 'Mauro Icardi · Galatasaray', url: 'https://www.galatasaray.org/en/p/99-mauro-icardi/3033' }),
   },
   marseille: {
     id: 'marseille',

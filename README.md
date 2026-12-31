@@ -13,6 +13,26 @@ FootballVerse VR is an interactive virtual football museum designed to bring foo
 
 The project aims to combine web-based virtual reality, multimedia content and user experience design to deliver an engaging digital museum accessible through a web browser.
 
+## Run locally
+
+From the repository root, start a static server with Python 3.
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Open [FootballVerse VR](http://127.0.0.1:8765/). The museum and its exhibits load from the repository. Opening a citation or a model credit requires internet access.
+
+- Desktop — use WASD to move, drag to look around, and press E near a door or exhibit. Press Escape or use the close button to dismiss a card.
+- Touch — hold **Avançar** to move, drag the scene with another finger to look around, and tap the action shown near a door or exhibit.
+- Galleries — Trophy Room has six trophies, Football Heritage Room has fourteen objects, and Legends Room has ten figures of seven players. The exhibit cards include the sources and model credits.
+
+Run the automated checks with Node.js 22.
+
+```sh
+node --test tests/*.test.mjs
+```
+
 ## Planned Features
 
 - Immersive 3D museum environment.
