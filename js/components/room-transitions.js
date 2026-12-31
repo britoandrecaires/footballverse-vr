@@ -30,6 +30,7 @@ export function connectRoomTransitions({ camera, lobby, galleries, rooms, reach,
         navigation.moveTo('lobby', returnPoint, returnPoint.yaw);
         galleries.get(activeRoom.id).setAttribute('visible', false);
         lobby.setAttribute('visible', true);
+        lobby.emit('room-entered', null, false);
       }
       activeRoom = destination;
       status.textContent = activeRoom?.name ?? 'Átrio';
