@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Inspeção de modelos | FootballVerse VR</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./legends-model-viewer.css">
+    <script defer src="../assets/vendor/aframe-1.8.0/aframe.min.js"></script>
+    <script type="module" src="./legends-model-viewer.js"></script>
+  </head>
+  <body>
+    <header>
+      <p>FootballVerse VR · Desenvolvimento</p>
+      <h1>Inspeção de modelos</h1>
+    </header>
+    <main>
+      <div class="viewport" aria-label="Pré-visualização 3D">
+        <a-scene embedded background="color: #343840" renderer="antialias: true; colorManagement: true"
+          xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
+          keyboard-shortcuts="enterVR: false; exitVR: false" loading-screen="enabled: false">
+          <a-entity id="preview-camera" camera="fov: 40; near: 0.02; far: 100" position="0 1.15 4.5"></a-entity>
+          <a-entity id="mount"></a-entity>
+          <a-entity light="type: hemisphere; color: #FFFFFF; groundColor: #9399A5; intensity: 1.85"></a-entity>
+          <a-entity light="type: directional; color: #FFFFFF; intensity: 1.7" position="3 5 4"></a-entity>
+          <a-entity light="type: directional; color: #FFFFFF; intensity: 1.35" position="-3 4 -4"></a-entity>
+        </a-scene>
+        <p id="empty-view">Seleciona os GLB locais para começar.</p>
+      </div>
+      <aside aria-label="Controlos de inspeção">
+        <label for="files">Selecionar ficheiros GLB locais</label>
+        <input id="files" type="file" accept=".glb" multiple>
+        <label for="models">Modelo</label>
+        <select id="models"></select>
+        <p id="status" role="status">A preparar o visualizador…</p>
+        <fieldset id="view-controls" disabled>
+          <legend>Câmara</legend>
+          <div class="buttons">
+            <button type="button" data-view="0">Frente</button>
+            <button type="button" data-view="90">Lado</button>
+            <button type="button" data-view="180">Costas</button>
+          </div>
+          <div class="buttons">
+            <button type="button" data-orbit="-25" aria-label="Rodar à esquerda">↶</button>
+            <button type="button" data-orbit="25" aria-label="Rodar à direita">↷</button>
+            <button type="button" data-zoom="0.8" aria-label="Aproximar">+</button>
+            <button type="button" data-zoom="1.25" aria-label="Afastar">−</button>
+          </div>
+          <small>Arrasta a figura para rodar a câmara. Usa a roda do rato para ajustar a distância.</small>
+        </fieldset>
+        <dl>
+          <dt>Dimensões X × Y × Z</dt><dd id="dimensions">—</dd>
+          <dt>Triângulos</dt><dd id="triangles">—</dd>
+        </dl>
+        <fieldset id="motion" disabled>
+          <legend>Animação</legend>
+          <label class="sr-only" for="clips">Animação disponível</label>
+          <select id="clips"><option>Sem animações</option></select>
+          <div class="buttons">
+            <button type="button" id="play">Reproduzir</button>
+            <button type="button" id="stop">Parar</button>
+          </div>
+        </fieldset>
+      </aside>
+    </main>
+  </body>
+</html>
