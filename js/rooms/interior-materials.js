@@ -1,4 +1,4 @@
-// The Lobby's surface maps are drawn locally from procedural patterns. No
+// The interior surface maps are drawn locally from procedural patterns. No
 // downloaded textures are involved. UV coordinates are measured in metres.
 const materials = {
   plaster: { color: '#F6F1E7', roughness: 0.86, map: 'plaster', bumpScale: 0.008 },
@@ -8,6 +8,14 @@ const materials = {
   grout: { color: '#ADA498', roughness: 0.92 },
   floor: { color: '#F5F0E7', roughness: 0.72, map: 'floor', bumpScale: 0.012, reflect: 0.13, vertexColors: true },
   oak: { color: '#FCF1E4', roughness: 0.64, map: 'oak', bumpScale: 0.021 },
+  fumedOak: { color: '#887B6B', roughness: 0.72, map: 'oak', bumpScale: 0.012 },
+  displayOak: { color: '#786E63', roughness: 0.78, map: 'oak', bumpScale: 0.012 },
+  heritageTextile: { color: '#66726C', roughness: 0.96, map: 'plaster', bumpScale: 0.007 },
+  heritageKitBacking: { color: '#A8A69B', roughness: 0.94, map: 'plaster', bumpScale: 0.006 },
+  heritageFigureBacking: { color: '#8D8375', roughness: 0.94, map: 'plaster', bumpScale: 0.006 },
+  heritageBallBacking: { color: '#617176', roughness: 0.96, map: 'plaster', bumpScale: 0.006 },
+  heritageAwardBacking: { color: '#746A62', roughness: 0.96, map: 'plaster', bumpScale: 0.006 },
+  caseStone: { color: '#8E877D', roughness: 0.87, map: 'limestone', bumpScale: 0.011 },
   darkOak: { color: '#C8BAAA', roughness: 0.68, map: 'oak', bumpScale: 0.014 },
   aluminium: { color: '#CDC9C1', roughness: 0.43, metalness: 0.63, map: 'brushed', bumpScale: 0.005, reflect: 0.78 },
   champagne: { color: '#BBAB90', roughness: 0.42, metalness: 0.67, map: 'brushed', bumpScale: 0.005, reflect: 0.82 },
@@ -111,8 +119,8 @@ function drawDaylight(paint, width, height, environment = false) {
   paint.fillRect(0, 0, width, height);
 }
 
-export function registerLobbySurfaces(aframe) {
-  if (aframe.components?.['lobby-surface']) return;
+export function registerInteriorSurfaces(aframe) {
+  if (aframe.components?.['interior-surface']) return;
   const maps = new Map();
   let reflection;
 
@@ -148,7 +156,7 @@ export function registerLobbySurfaces(aframe) {
     }
 
     const map = new CanvasTexture(canvas);
-    map.name = `Lobby ${name}`;
+    map.name = `Museum ${name}`;
     map.colorSpace = SRGBColorSpace;
     if (!['sky', 'shadow', 'glass'].includes(name)) {
       map.wrapS = map.wrapT = RepeatWrapping;
@@ -160,7 +168,7 @@ export function registerLobbySurfaces(aframe) {
     return map;
   }
 
-  aframe.registerComponent('lobby-surface', {
+  aframe.registerComponent('interior-surface', {
     schema: { type: 'string' },
     dependencies: ['geometry', 'material'],
     init() {

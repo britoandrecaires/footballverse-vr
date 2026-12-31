@@ -1,54 +1,29 @@
 import { lightExhibitModel } from '../components/exhibit-lighting.js';
 import { loadExhibitModel } from '../components/exhibit-model.js';
+import { trophyCases } from '../config/museum-layout.js';
 import { trophyModels } from '../config/trophy-models.js';
 import { trophyData } from '../data/trophies.js';
 import { add, box, finishes, label } from './architecture.js';
-import { buildGallery } from './gallery.js';
+import { trim } from './interior-architecture.js';
+import { buildTrophyArchitecture } from './trophy-architecture.js';
 
 export function buildTrophies(parent, room) {
-  const bays = 3;
-  const gallery = buildGallery(parent, room, {
-    wallPanel: 'color: #343029; roughness: 0.8',
-    accent: 'shader: flat; color: #9F8150',
-    bays,
-    title: 'TROPHY ROOM',
-    titleWidth: 5.85,
-    ambientIntensity: 1.86,
-  });
-  const wallFace = -room.depth / 2 + 0.27;
-  label(gallery, 'THE GREATEST TROPHIES IN FOOTBALL', `0 2.43 ${wallFace}`, 5.65, 46, '#E7CA9D');
-  box(gallery, `0 2.76 ${wallFace}`, [0.7, 0.016, 0.014], finishes.inlay);
-  buildWallInlays(gallery, room, bays);
-  for (const x of [-1.46, 1.46]) {
-    box(gallery, `${x} 0.005 -1.05`, [0.026, 0.01, 9.4], finishes.inlay);
-  }
-  return gallery;
-}
-
-function buildWallInlays(gallery, { width, depth }, bays) {
-  const bayDepth = (depth - 2) / bays;
-  const panelWidth = bayDepth - 0.76;
-  const panelFinish = 'color: #403B33; roughness: 0.86';
-  const trimFinish = 'color: #625744; roughness: 0.67; metalness: 0.12';
-  // The added relief sits just in front of the existing wall panels.
-  for (const side of [-1, 1]) {
-    const panelX = side * (width / 2 - 0.217);
-    const trimX = side * (width / 2 - 0.243);
-    for (let bay = 0; bay < bays; bay += 1) {
-      const z = -depth / 2 + 1 + bayDepth * (bay + 0.5);
-      box(gallery, `${panelX} 2.1 ${z}`, [0.036, 2.33, panelWidth], panelFinish);
-      for (const edge of [-1, 1]) {
-        const trimZ = z + edge * (panelWidth / 2 - 0.14);
-        box(gallery, `${trimX} 2.1 ${trimZ}`, [0.016, 1.99, 0.018], trimFinish);
-      }
-      box(gallery, `${trimX} 3.08 ${z}`, [0.016, 0.022, 0.52], finishes.inlay);
-    }
-  }
+  const bays = trophyCases.filter(({ x }) => x > 0).map(({ z }) => z);
+  return buildTrophyArchitecture(parent, room, bays);
 }
 
 const gold = 'color: #C5A361; metalness: 0.43; roughness: 0.32';
 const silver = 'color: #CDD5DB; metalness: 0.35; roughness: 0.32';
-const glass = 'shader: flat; color: #A4C1CD; opacity: 0.1; transparent: true; depthWrite: false; side: double';
+const glass = 'shader: flat; color: #E0E6E4; opacity: 0.055; transparent: true; depthWrite: false; side: front';
+const cabinetRim = 'color: #A69678; roughness: 0.53; metalness: 0.31; emissive: #E1B777; emissiveIntensity: 0';
+const plaqueInk = '#F9F1DF';
+const plaqueLines = {
+  'club-world-cup': 'FIFA CLUB\nWORLD CUP',
+  libertadores: 'COPA\nLIBERTADORES',
+  sudamericana: 'COPA\nSUDAMERICANA',
+  recopa: 'RECOPA\nSUDAMERICANA',
+};
+
 const modelLoadReach = 4.9;
 
 function taperedPiece(parent, y, height, bottom, top, material) {
@@ -115,32 +90,24 @@ const sculptures = {
 };
 
 function buildTrophyPlaque(cabinet, { id, name }, width, frontZ) {
-  const plaque = add(cabinet, 'a-entity', { position: `0 0.49 ${frontZ}` });
-  box(plaque, '0 0 0', [width - 0.17, 0.42, 0.03], finishes.wall);
-
-  // System fonts render diacritics on the placards without a font request.
-  const canvas = document.createElement('canvas');
-  canvas.id = `trophy-plaque-${id}`;
-  canvas.width = 512;
-  canvas.height = 128;
-  canvas.hidden = true;
-  const ink = canvas.getContext('2d');
-  ink.fillStyle = '#17191D';
-  ink.fillRect(0, 0, canvas.width, canvas.height);
-  ink.fillStyle = '#FFF4E4';
-  ink.font = 'bold 43px system-ui, sans-serif';
-  ink.textAlign = 'center';
-  ink.textBaseline = 'middle';
-  ink.fillText(name, canvas.width / 2, canvas.height / 2, canvas.width - 44);
-  document.body.append(canvas);
-
-  add(plaque, 'a-plane', {
-    position: '0 0 0.017',
-    width: width - 0.21,
-    height: 0.345,
-    material: `shader: flat; src: #${canvas.id}`,
+  const plaque = add(cabinet, 'a-entity', {
+    id: `trophy-plaque-${id}`, position: `0 0.51 ${frontZ}`, 'aria-label': name,
   });
-  box(plaque, '0 -0.188 0.016', [0.28, 0.009, 0.006], finishes.inlay);
+  trim(plaque, [[0, 0, 0, width - 0.18, 0.37, 0.036]], 'caseStone');
+
+  const textWidth = width - 0.28;
+  const title = plaqueLines[id] ?? name.toUpperCase();
+  const lines = title.split('\n');
+  if (lines.length === 1) trim(plaque, [[0, -0.157, 0.017, 0.33, 0.014, 0.016]], 'champagne');
+  const longest = Math.max(...lines.map((line) => line.length));
+  const letterCount = lines.length > 1 ? longest + 4 : Math.max(12, longest);
+  const atlasTitle = title.replace('Ã', 'A');
+  const titleY = lines.length > 1 ? 0.042 : 0.015;
+  label(plaque, atlasTitle, `0 ${titleY} 0.024`, textWidth, letterCount, plaqueInk);
+  if (atlasTitle !== title) {
+    // The local Exo 2 atlas is ASCII. Use its own tilde above the A in BRASILEIRÃO.
+    label(plaque, '~', '0.394 0.113 0.026', 0.095, 1, plaqueInk);
+  }
 }
 
 function buildCase(gallery, { id, x, z, width: worldWidth, depth: worldDepth, yaw }, room) {
@@ -156,36 +123,54 @@ function buildCase(gallery, { id, x, z, width: worldWidth, depth: worldDepth, ya
   const shelfHeight = 0.06;
   const coverY = 2.12;
   const coverHeight = 0.085;
+  const coverUnderside = coverY - coverHeight / 2;
   const glassInset = 0.036;
-  box(cabinet, '0 0.075 0', [width, 0.15, depth], finishes.steel);
-  box(cabinet, '0 0.46 0', [width - 0.04, 0.67, depth - 0.04], finishes.graphite);
-  const rim = box(cabinet, '0 0.79 0', [width, 0.038, depth], finishes.brass);
-  box(cabinet, `0 ${shelfY} 0`, [width - 0.065, shelfHeight, depth - 0.065], finishes.slate);
-  box(cabinet, `0 ${coverY} 0`, [width, coverHeight, depth], finishes.steel);
-  box(cabinet, `0 2.071 ${halfDepth - 0.09}`, [width - 0.14, 0.018, 0.03], finishes.whiteLight);
+  trim(cabinet, [
+    [0, 0.074, 0, width - 0.165, 0.148, depth - 0.165],
+    [0, shelfY, 0, width - 0.065, shelfHeight, depth - 0.065],
+  ], 'caseStone');
+  trim(cabinet, [[0, 0.457, 0, width - 0.035, 0.65, depth - 0.035]], 'ivory');
+  const rim = box(cabinet, '0 0.79 0', [width, 0.032, depth], cabinetRim);
+  // Keep the original internal ceiling. The equipment housing is set back
+  // from the slender fascia so it is less prominent from the visitor's aisle.
+  const fasciaHeight = 0.024;
+  const housingHeight = coverHeight - fasciaHeight;
+  trim(cabinet, [
+    [0, coverUnderside + fasciaHeight / 2, 0, width, fasciaHeight, depth],
+    [0, coverUnderside + fasciaHeight + housingHeight / 2, 0, width - 0.24, housingHeight, depth - 0.24],
+  ], 'champagne');
+  trim(cabinet, [-1, 1].map((side) =>
+    [0, coverUnderside - 0.003, side * (halfDepth - 0.11), width - 0.20, 0.009, 0.024]),
+  'shader: flat; color: #F7E5CB');
 
+  const profiles = [];
   for (const side of [-1, 1]) {
     const glassX = side * (halfWidth - glassInset);
     const glassZ = side * (halfDepth - glassInset);
     add(cabinet, 'a-plane', {
-      position: `0 1.46 ${glassZ}`, width: width - 0.07, height: 1.23, material: glass,
+      position: `0 1.46 ${glassZ}`, rotation: `0 ${side < 0 ? 180 : 0} 0`,
+      width: width - 0.07, height: 1.23, material: glass,
     });
     add(cabinet, 'a-plane', {
-      position: `${glassX} 1.46 0`, rotation: '0 90 0', width: depth - 0.07, height: 1.23, material: glass,
+      position: `${glassX} 1.46 0`, rotation: `0 ${side * 90} 0`,
+      width: depth - 0.07, height: 1.23, material: glass,
     });
     for (const end of [-1, 1]) {
-      box(cabinet, `${glassX} 1.46 ${end * glassZ}`, [0.07, 1.25, 0.07], finishes.steel);
+      profiles.push([glassX, 1.46, end * glassZ, 0.025, 1.25, 0.025]);
     }
   }
+  trim(cabinet, profiles, 'champagne');
 
-  buildTrophyPlaque(cabinet, data, width, halfDepth - 0.006);
+  buildTrophyPlaque(cabinet, data, width, halfDepth - 0.024);
 
   const mountY = 0.89;
   const mount = add(cabinet, 'a-entity', { position: `0 ${mountY} 0` });
   const sculpture = add(mount, 'a-entity', { visible: true });
   sculptures[id](sculpture);
   add(cabinet, 'a-entity', {
-    position: '-0.32 1.94 0.36', light: 'type: point; color: #FFF1D8; intensity: 0.9; distance: 1.8; decay: 2',
+    position: '0 2.034 0.335',
+    rotation: '-63 0 0',
+    light: 'type: spot; color: #FFF4E6; intensity: 2.15; angle: 31; penumbra: 0.78; distance: 1.85; decay: 2',
   });
 
   const resource = trophyModels[id];
@@ -193,7 +178,7 @@ function buildCase(gallery, { id, x, z, width: worldWidth, depth: worldDepth, ya
   const inset = glassInset + 0.05;
   const bounds = {
     min: [-halfWidth + inset, shelfY + shelfHeight / 2 - mountY, -halfDepth + inset],
-    max: [halfWidth - inset, coverY - coverHeight / 2 - mountY - 0.05, halfDepth - inset],
+    max: [halfWidth - inset, coverUnderside - mountY - 0.05, halfDepth - inset],
   };
   const loadModel = resource?.state === 'ready' && resource.src ? () => {
     loadExhibitModel(mount, sculpture, resource, bounds, lightExhibitModel);
@@ -206,7 +191,7 @@ function buildCase(gallery, { id, x, z, width: worldWidth, depth: worldDepth, ya
     x: room.origin.x + x,
     z: room.origin.z + z,
     loadModel,
-    setHighlighted: (active) => rim.setAttribute('material', active ? finishes.warmLight : finishes.brass),
+    setHighlighted: (active) => rim.setAttribute('material', 'emissiveIntensity', active ? 0.65 : 0),
   };
 }
 

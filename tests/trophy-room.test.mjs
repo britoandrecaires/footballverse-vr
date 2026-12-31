@@ -193,9 +193,13 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
   assert.ok(Number(heading.attributes.position.split(' ')[1]) > Number(subheading.attributes.position.split(' ')[1]));
   assert.ok(heading.attributes.width / heading.attributes['wrap-count'] >
     subheading.attributes.width / subheading.attributes['wrap-count']);
-  const plaques = document.body.children.filter(({ id }) => id?.startsWith('trophy-plaque-'));
-  assert.deepEqual(plaques.map((canvas) => canvas.drawnText), trophyCases.map(({ id }) =>
-    [{ text: trophyData[id].name, x: 256, y: 64 }]));
+  const plaques = trophyCases.map(({ id }) =>
+    gallery.children.find((node) => node.attributes.id === `case-${id}`)
+      .children.find((node) => node.attributes.id === `trophy-plaque-${id}`));
+  assert.deepEqual(plaques.map((node) => node.attributes['aria-label']), trophyCases.map(({ id }) => trophyData[id].name));
+  const plaqueTitles = plaques.map((node) => node.children.find((child) => child.attributes.value));
+  assert.ok(plaqueTitles.every((node) => node.attributes.font.endsWith('/Exo2Bold.fnt')));
+  assert.ok(plaques.at(-1).children.some((node) => node.attributes.value === '~'));
   const mountFor = (id) => gallery.children.find((node) => node.attributes.id === `case-${id}`)
     .children.find((node) => node.attributes.position === '0 0.89 0');
   const countModels = () => trophyCases.filter(({ id }) =>
@@ -427,7 +431,7 @@ test('the visitor explores the three galleries, with bounded loading and fallbac
   assert.equal(fallback.attributes.visible, false);
   assert.equal(external.attributes.visible, true);
   assert.ok(material.envMap);
-  assert.equal(plaques[0].drawnText.length, 1);
+  assert.equal(plaqueTitles[0].attributes.value, 'FIFA WORLD CUP');
 
   const failed = mountFor('libertadores');
   failed.children[1].emit('model-error');

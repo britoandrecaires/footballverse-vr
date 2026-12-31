@@ -134,22 +134,22 @@ export function buildLobbySculpture(lobby, { height, reception: { x, z } }) {
     position: `${x} ${centerY} ${z}`,
     rotation: '12 19 -10',
     geometry: `primitive: lobby-ball; radius: ${radius}`,
-    'lobby-surface': 'sculpture',
+    'interior-surface': 'sculpture',
   });
   const suspension = add(lobby, 'a-entity', {
     id: 'lobby-sculpture-suspension', position: `${x} 0 ${z}`,
   });
   add(suspension, 'a-cylinder', {
     position: `0 ${mountY - plateHeight / 2} 0`,
-    radius: 0.105, height: plateHeight, 'segments-radial': 24, 'segments-height': 1, 'lobby-surface': 'paintedSteel',
+    radius: 0.105, height: plateHeight, 'segments-radial': 24, 'segments-height': 1, 'interior-surface': 'paintedSteel',
   });
   const rodTop = mountY - plateHeight;
   add(suspension, 'a-cylinder', {
     position: `0 ${(rodBottom + rodTop) / 2} 0`,
-    radius: 0.008, height: rodTop - rodBottom, 'segments-radial': 10, 'segments-height': 1, 'lobby-surface': 'aluminium',
+    radius: 0.008, height: rodTop - rodBottom, 'segments-radial': 10, 'segments-height': 1, 'interior-surface': 'aluminium',
   });
   add(suspension, 'a-cylinder', {
     position: `0 ${rodBottom + 0.013} 0`,
-    radius: 0.025, height: 0.051, 'segments-radial': 12, 'segments-height': 1, 'lobby-surface': 'aluminium',
+    radius: 0.025, height: 0.051, 'segments-radial': 12, 'segments-height': 1, 'interior-surface': 'aluminium',
   });
 }

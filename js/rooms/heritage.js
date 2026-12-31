@@ -5,48 +5,19 @@ import { heritageDisplays } from '../config/heritage-displays.js';
 import { heritageModelLoading, heritageModels } from '../config/heritage-models.js';
 import { heritageData } from '../data/heritage.js';
 import { add, box, finishes, label } from './architecture.js';
-import { buildGallery } from './gallery.js';
+import { trim } from './interior-architecture.js';
+import { buildHeritageArchitecture } from './heritage-architecture.js';
 
-const wallPanel = 'color: #292D2E; roughness: 0.86';
-const displayPanel = 'color: #34383B; roughness: 0.86';
-const featurePanel = 'color: #3B3734; roughness: 0.86';
-const pedestal = 'color: #21262B; roughness: 0.87';
-const pedestalTop = 'color: #34393D; roughness: 0.79';
-const aisle = 'color: #494640; roughness: 0.92';
-const glass = 'shader: flat; color: #BDD1D8; opacity: 0.065; transparent: true; depthWrite: false; side: double';
+const labelPlate = 'color: #3D4744; roughness: 0.88';
+const labelInlay = 'color: #AF9C7D; roughness: 0.6; emissive: #F7C88D; emissiveIntensity: 0';
+const diffuser = 'shader: flat; color: #F7F6EF';
+const glass = 'shader: flat; color: #E0E6E4; opacity: 0.06; transparent: true; depthWrite: false; side: front';
 
 export function buildHeritage(parent, room) {
-  const gallery = buildGallery(parent, room, {
-    wallPanel, accent: 'shader: flat; color: #817158', bays: 6,
-    title: 'FOOTBALL HERITAGE ROOM', titleWidth: 9.5, titleWrapCount: 29, ambientIntensity: 1.82,
-  });
-  const wallFace = -room.depth / 2 + 0.27;
-  label(gallery, 'THE EVOLUTION OF FOOTBALL EQUIPMENT', `0 2.57 ${wallFace}`, 7.3, 48, '#DFC499');
-  box(gallery, `0 2.83 ${wallFace}`, [0.68, 0.013, 0.022], finishes.inlay);
-
-  const aisleLength = room.depth - 3.8;
-  box(gallery, '0 0.004 0.65', [3.15, 0.008, aisleLength], aisle);
-  for (const x of [-1.57, 1.57]) {
-    box(gallery, `${x} 0.009 0.65`, [0.026, 0.009, aisleLength], finishes.inlay);
-  }
-  categoryPlate(gallery, 'FOOTBALL JERSEYS', 0, 3.54, 3.6, 2.85);
-  for (const x of [-1.11, 1.11]) {
-    box(gallery, `${x} 4.12 3.6`, [0.024, 0.87, 0.025], finishes.steel);
-  }
-  // Two broad fills light both jersey rows without a light on every stand.
-  for (const side of [-1, 1]) {
-    const target = `heritage-fill-${side < 0 ? 'left' : 'right'}`;
-    add(gallery, 'a-entity', { id: target, position: `${side * 3.6} 1.76 0` });
-    add(gallery, 'a-entity', {
-      position: `${side * 0.4} 3.9 1.8`,
-      light: `type: directional; color: #FFF8EE; intensity: 0.60; target: #${target}`,
-    });
-  }
-  return gallery;
+  return buildHeritageArchitecture(parent, room, heritageDisplays.filter((display) => display.category));
 }
 
 export function buildHeritageDisplays(gallery, room, camera) {
-  const wallFace = -room.depth / 2 + 0.27;
   const exhibits = [];
   for (const display of heritageDisplays) {
     const stand = add(gallery, 'a-entity', {
@@ -54,10 +25,6 @@ export function buildHeritageDisplays(gallery, room, camera) {
       position: `${display.x} 0 ${display.z}`, rotation: `0 ${display.yaw} 0`,
     });
     const { mount, fallback, indicator, bounds } = displayBuilders[display.kind](stand, display);
-    if (display.category) {
-      categoryPlate(gallery, display.category, display.x, 2.07, wallFace, 2.45);
-    }
-
     const resource = heritageModels[display.id];
     if (!resource) continue;
 
@@ -68,31 +35,25 @@ export function buildHeritageDisplays(gallery, room, camera) {
       z: room.origin.z + display.z,
       loadModel: () => loadExhibitModel(mount, fallback, resource, bounds,
         resource.reflective ? lightExhibitModel : undefined, heritageModelLoading),
-      setHighlighted: (active) => indicator.setAttribute('material', active ? finishes.warmLight : finishes.inlay),
+      setHighlighted: (active) => indicator.setAttribute('material', 'emissiveIntensity', active ? 0.65 : 0),
     });
   }
   connectNearbyModels(camera, gallery, room.id, exhibits, heritageModelLoading);
   return exhibits;
 }
 
-function categoryPlate(parent, title, x, y, z, width) {
-  box(parent, `${x} ${y} ${z}`, [width, 0.32, 0.06], finishes.graphite);
-  box(parent, `${x} ${y + 0.148} ${z + 0.033}`, [width - 0.14, 0.009, 0.009], finishes.inlay);
-  label(parent, title, `${x} ${y - 0.007} ${z + 0.037}`, width - 0.21, 22, '#EBD2A7');
-}
-
 function nameplate(stand, name, y, width, z, subtitle) {
   const height = subtitle ? 0.32 : 0.21;
   const face = z + 0.022;
   const longestLine = Math.max(...name.split('\n').map((line) => line.length));
-  box(stand, `0 ${y} ${z}`, [width, height, 0.036], finishes.graphite);
+  box(stand, `0 ${y} ${z}`, [width, height, 0.036], labelPlate);
   label(stand, name, `0 ${y + (subtitle ? 0.055 : 0)} ${face}`, width - 0.10,
-    subtitle ? 16 : Math.max(19, longestLine + 2));
-  if (subtitle) label(stand, subtitle, `0 ${y - 0.063} ${face}`, width - 0.24, 24, '#EBD2A7');
-  return box(stand, `0 ${y - height / 2 + 0.018} ${face}`, [width * 0.68, 0.009, 0.010], finishes.inlay);
+    subtitle ? 16 : Math.max(17, longestLine + 3));
+  if (subtitle) label(stand, subtitle, `0 ${y - 0.063} ${face}`, width - 0.24, 23, '#EADBC4');
+  return box(stand, `0 ${y - height / 2 + 0.018} ${face}`, [width * 0.58, 0.012, 0.010], labelInlay);
 }
 
-function buildJersey(stand, { id, name, width: worldWidth, depth: worldDepth, fabric, trim, subtitle }) {
+function buildJersey(stand, { id, name, width: worldWidth, depth: worldDepth, fabric, trim: collarColor, subtitle }) {
   const width = worldDepth; // The stand faces the aisle after a quarter turn.
   const depth = worldWidth;
   const halfDepth = depth / 2;
@@ -101,36 +62,42 @@ function buildJersey(stand, { id, name, width: worldWidth, depth: worldDepth, fa
   const mountHeight = 1.82;
   const backZ = -halfDepth + 0.105;
 
-  box(stand, '0 0.042 -0.075', [width - 0.05, 0.084, depth - 0.18], finishes.graphite);
-  box(stand, '0 0.094 -0.075', [width - 0.04, 0.022, depth - 0.17], pedestalTop);
-  box(stand, `0 1.55 ${backZ}`, [width - 0.14, 2.89, 0.178], finishes.graphite);
-  // The inset is the usable display field, with a separate space for the nameplate.
-  box(stand, `0 1.8 ${backZ + 0.089}`, [width - 0.22, 2.36, 0.012], isFigure ? featurePanel : displayPanel);
-  box(stand, '0 3.02 -0.09', [width, 0.085, depth - 0.20], pedestalTop);
-  box(stand, '0 2.975 0.31', [width - 0.28, 0.012, 0.025], finishes.whiteLight);
-  for (const side of [-1, 1]) {
-    const x = side * (width / 2 - 0.062);
-    box(stand, `${x} 1.54 ${backZ + 0.029}`, [0.066, 2.87, 0.20], finishes.slate);
-    box(stand, `${x} 1.80 ${backZ + 0.132}`, [0.011, 2.36, 0.008], finishes.inlay);
-  }
+  const jerseyBackdrop = id === 'milan-home' || id === 'milan-third' ? 'heritageKitBacking' : 'heritageTextile';
+  trim(stand, [
+    [0, 0.042, -0.075, width - 0.05, 0.084, depth - 0.18],
+    [0, 0.094, -0.075, width - 0.04, 0.022, depth - 0.17],
+  ], 'caseStone');
+
+  // Oak faces both the outer walkway and the aisle; the front remains open.
+  trim(stand, [[0, 1.55, backZ - 0.012, width - 0.115, 2.90, 0.202]], 'oak');
+  trim(stand, [[0, 1.57, backZ + 0.091, width - 0.22, 2.79, 0.014]],
+    isFigure ? 'heritageFigureBacking' : jerseyBackdrop);
+  trim(stand, [[0, 3.009, -0.152, width, 0.042, depth - 0.31]], 'ivory');
+  trim(stand, [
+    ...[-1, 1].map((side) => [side * (width / 2 - 0.071), 1.56, backZ + 0.079, 0.035, 2.87, 0.086]),
+    [0, 2.99, -0.141, width - 0.08, 0.022, depth - 0.36],
+  ], 'aluminium');
+  trim(stand, [[0, 2.983, 0.222, width - 0.23, 0.012, 0.028]], diffuser);
 
   if (isFigure) {
-    box(stand, '0 0.219 -0.023', [1.32, 0.228, 0.80], pedestal);
-    box(stand, '0 0.339 -0.023', [1.35, 0.022, 0.83], pedestalTop);
-    box(stand, '0 0.310 0.383', [1.17, 0.009, 0.010], finishes.brass);
+    // Match the existing platform height and keep the figure's feet clear.
+    trim(stand, [[0, 0.219, -0.023, 1.32, 0.228, 0.80]], 'ivory');
+    trim(stand, [[0, 0.339, -0.023, 1.35, 0.022, 0.83]], 'caseStone');
+    trim(stand, [[0, 0.310, 0.383, 1.17, 0.009, 0.010]], 'champagne');
   } else {
-    box(stand, '0 2.594 -0.25', [0.025, 0.026, 0.34], pedestalTop);
+    box(stand, '0 2.594 -0.25', [0.025, 0.026, 0.34], finishes.steel);
   }
+  const plateZ = backZ + 0.116;
   const indicator = isFigure
-    ? nameplate(stand, name, 2.58, width - 0.21, -0.24, subtitle)
-    : nameplate(stand, name, 0.61, width - 0.19, -0.34);
+    ? nameplate(stand, name, 2.58, width - 0.21, plateZ, subtitle)
+    : nameplate(stand, name, 0.61, width - 0.19, plateZ);
 
   const mount = add(stand, 'a-entity', { id: `heritage-model-${id}`, position: `0 ${mountHeight} -0.11` });
   const shirt = add(mount, 'a-entity', { scale: '1.03 1.03 1.03', visible: true });
   add(shirt, 'a-entity', { geometry: 'primitive: museum-jersey', material: `color: ${fabric}; roughness: 0.92` });
   add(shirt, 'a-entity', {
     geometry: 'primitive: museum-jersey; collar: true', position: '0 0 0.094',
-    material: `color: ${trim}; roughness: 0.9`,
+    material: `color: ${collarColor}; roughness: 0.9`,
   });
   return {
     mount, fallback: shirt, indicator,
@@ -138,16 +105,17 @@ function buildJersey(stand, { id, name, width: worldWidth, depth: worldDepth, fa
   };
 }
 
-function buildObjectBase(stand, { id, name }, height, width, depth) {
+function buildObjectBase(stand, { id, name }, height, width, depth, finish) {
   const topThickness = 0.052;
   const topY = height - topThickness / 2;
   const bodyBottom = 0.095;
   const bodyHeight = height - topThickness - bodyBottom;
-  box(stand, '0 0.037 0', [width + 0.11, 0.074, depth + 0.11], finishes.graphite);
-  box(stand, '0 0.0845 0', [width + 0.16, 0.021, depth + 0.16], pedestalTop);
-  box(stand, `0 ${bodyBottom + bodyHeight / 2} 0`, [width - 0.085, bodyHeight, depth - 0.085], pedestal);
-  box(stand, `0 ${topY} 0`, [width, topThickness, depth], pedestalTop);
-  box(stand, `0 ${topY - 0.009} ${depth / 2 + 0.002}`, [width - 0.10, 0.010, 0.006], finishes.inlay);
+  trim(stand, [
+    [0, 0.037, 0, width + 0.11, 0.074, depth + 0.11],
+    [0, topY, 0, width, topThickness, depth],
+  ], 'caseStone');
+  trim(stand, [[0, bodyBottom + bodyHeight / 2, 0, width - 0.085, bodyHeight, depth - 0.085]], finish);
+  trim(stand, [[0, topY - 0.009, depth / 2 + 0.002, width - 0.10, 0.010, 0.006]], 'champagne');
   const indicator = nameplate(stand, name, height - 0.19, width - 0.10, depth / 2 - 0.037);
   const mount = add(stand, 'a-entity', { id: `heritage-model-${id}`, position: `0 ${height} 0` });
   return { mount, indicator };
@@ -165,12 +133,12 @@ function lightArtifact(stand, id, y, color, intensity) {
 function buildBoot(stand, display) {
   const height = 1.18;
   const riser = 0.058;
-  const { mount, indicator } = buildObjectBase(stand, display, height - riser, 0.88, 0.74);
+  const { mount, indicator } = buildObjectBase(stand, display, height - riser, 0.88, 0.74, 'oak');
   // The shoe rests on a small angled inset above the recessed body.
   const cap = box(stand, `0 ${height - riser / 2} 0`, [0.47, riser, 0.29], finishes.slate);
   cap.setAttribute('rotation', '0 -20 0');
   mount.setAttribute('position', `0 ${height} 0`);
-  lightArtifact(stand, display.id, height + 0.07, '#FFF3E7', 2.8);
+  lightArtifact(stand, display.id, height + 0.07, '#FFF9F2', 3.25);
   const boot = add(mount, 'a-entity', { rotation: '0 -24 0', scale: '0.43 0.43 0.43', visible: true });
   const leather = 'color: #713A31; roughness: 0.62';
   box(boot, '0 0.035 0', [0.84, 0.07, 0.34], finishes.steel);
@@ -192,22 +160,29 @@ function buildBall(stand, display) {
   const depth = 0.72;
   const caseHeight = 0.70;
   const caseCenter = height + caseHeight / 2;
-  const { mount, indicator } = buildObjectBase(stand, display, height, width, depth);
-  lightArtifact(stand, display.id, height + 0.41, '#FFF5EB', 2.1);
+  const { mount, indicator } = buildObjectBase(stand, display, height, width, depth, 'ivory');
+  lightArtifact(stand, display.id, height + 0.41, '#FCFAF5', 2.38);
+  const profiles = [[0, height + caseHeight + 0.012, 0, width, 0.024, depth]];
   for (const side of [-1, 1]) {
     const x = side * (width / 2 - 0.015);
     const z = side * (depth / 2 - 0.015);
-    add(stand, 'a-plane', { position: `0 ${caseCenter} ${z}`, width: width - 0.03, height: caseHeight, material: glass });
     add(stand, 'a-plane', {
-      position: `${x} ${caseCenter} 0`, rotation: '0 90 0', width: depth - 0.03, height: caseHeight, material: glass,
+      position: `0 ${caseCenter} ${z}`, rotation: `0 ${side < 0 ? 180 : 0} 0`,
+      width: width - 0.03, height: caseHeight, material: glass,
     });
-    for (const edge of [-1, 1]) {
-      box(stand, `${x} ${caseCenter} ${edge * z}`, [0.026, caseHeight, 0.026], pedestalTop);
-    }
+    add(stand, 'a-plane', {
+      position: `${x} ${caseCenter} 0`, rotation: `0 ${side * 90} 0`,
+      width: depth - 0.03, height: caseHeight, material: glass,
+    });
+    for (const edge of [-1, 1]) profiles.push([x, caseCenter, edge * z, 0.022, caseHeight, 0.022]);
   }
-  box(stand, `0 ${height + caseHeight + 0.016} 0`, [width, 0.032, depth], pedestalTop);
-  add(mount, 'a-cylinder', { position: '0 0.146 0', radius: 0.059, height: 0.292, material: pedestalTop });
-  add(mount, 'a-cylinder', { position: '0 0.298 0', radius: 0.087, height: 0.012, material: finishes.slate });
+  trim(stand, profiles, 'aluminium');
+  add(mount, 'a-cylinder', {
+    position: '0 0.146 0', radius: 0.059, height: 0.292, 'segments-height': 1, 'interior-surface': 'aluminium',
+  });
+  add(mount, 'a-cylinder', {
+    position: '0 0.298 0', radius: 0.087, height: 0.012, 'segments-height': 1, 'interior-surface': 'caseStone',
+  });
   const fallback = add(mount, 'a-entity', { visible: true });
   add(fallback, 'a-icosahedron', {
     position: '0 0.415 0', radius: 0.111, detail: 1, material: 'color: #EFEBDC; roughness: 0.63; flatShading: true',
@@ -224,8 +199,8 @@ function buildBall(stand, display) {
 
 function buildAward(stand, display) {
   const height = 1.02;
-  const { mount, indicator } = buildObjectBase(stand, display, height, 0.94, 0.82);
-  lightArtifact(stand, display.id, height + 0.37, '#F7D6A3', 2.45);
+  const { mount, indicator } = buildObjectBase(stand, display, height, 0.94, 0.82, 'limestone');
+  lightArtifact(stand, display.id, height + 0.37, '#FFF2DF', 2.6);
   const fallback = add(mount, 'a-entity', { visible: true });
   box(fallback, '0 0.067 0', [0.55, 0.134, 0.46], finishes.slate);
   add(fallback, 'a-cone', {
